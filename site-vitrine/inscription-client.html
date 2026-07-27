@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Créer mon compte gratuit — The Barbs</title>
+<meta name="description" content="Inscription 100% gratuite. Trouvez, comparez et réservez votre barbier en priorité dans tous nos salons partenaires." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .fond-formulaire {
+    background: radial-gradient(circle at 15% 0%, #232323 0%, var(--noir) 55%);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barre-nav">
+    <a class="logo-barre" href="index.html">
+      <img src="assets/logo-embleme.png" alt="" />
+      <span>The <em>Barbs</em></span>
+    </a>
+    <nav class="nav-liens">
+      <a href="index.html">Accueil</a>
+      <a href="salons.html">Trouver un salon</a>
+      <a href="pour-les-barbus.html">Pour les barbus</a>
+      <a href="pour-les-barbiers.html">Pour les barbiers</a>
+    </nav>
+    <a class="bouton bouton-contour" href="inscription-salon.html" style="color:var(--noir);border-color:rgba(13,13,13,0.2);">Je gère un salon</a>
+  </div>
+</header>
+
+<div class="ruban" aria-hidden="true"></div>
+
+<div class="fond-formulaire">
+  <div class="section-formulaire">
+    <div class="carte-formulaire" id="carteFormulaire">
+      <div class="contenu-formulaire">
+        <div class="en-tete-formulaire">
+          <span class="gratuit-puce">✓ 100 % gratuit, aucune carte requise</span>
+          <h1>Créez votre compte</h1>
+          <p>Rejoignez plus de 2 500 salons référencés — recherchez, comparez et réservez en priorité.</p>
+        </div>
+
+        <form id="formulaireClient">
+          <div class="ligne-deux-champs">
+            <div class="groupe-champ">
+              <label for="prenom">Prénom</label>
+              <input id="prenom" type="text" placeholder="Karim" required />
+            </div>
+            <div class="groupe-champ">
+              <label for="nom">Nom</label>
+              <input id="nom" type="text" placeholder="Diallo" required />
+            </div>
+          </div>
+
+          <div class="groupe-champ">
+            <label for="email">Adresse e-mail</label>
+            <input id="email" type="email" placeholder="karim@exemple.fr" required />
+          </div>
+
+          <div class="groupe-champ">
+            <label for="telephone">Téléphone <span style="font-weight:400;color:var(--gris);">(optionnel)</span></label>
+            <input id="telephone" type="tel" placeholder="06 XX XX XX XX" />
+          </div>
+
+          <div class="ligne-deux-champs">
+            <div class="groupe-champ">
+              <label for="motdepasse">Mot de passe</label>
+              <input id="motdepasse" type="password" placeholder="8 caractères minimum" minlength="8" required />
+            </div>
+            <div class="groupe-champ">
+              <label for="motdepasse2">Confirmation</label>
+              <input id="motdepasse2" type="password" placeholder="8 caractères minimum" minlength="8" required />
+            </div>
+          </div>
+
+          <label class="ligne-checkbox">
+            <input type="checkbox" required />
+            <span>J'accepte les <a href="cgu.html">conditions d'utilisation</a> et la <a href="confidentialite.html">politique de confidentialité</a> de The Barbs. Aucun frais, aucun abonnement — l'inscription client est et restera gratuite.</span>
+          </label>
+
+          <button type="submit" class="bouton bouton-or bouton-formulaire">Créer mon compte gratuitement</button>
+        </form>
+
+        <p class="note-bas-formulaire">Vous gérez un salon ? <a href="inscription-salon.html">Créez votre fiche gratuite ici</a></p>
+      </div>
+
+      <div class="etat-succes" id="etatSucces">
+        <div class="icone-succes">✓</div>
+        <h2>Bienvenue chez The Barbs !</h2>
+        <p>
+          Votre compte est prêt. Ouvrez l'application pour vous connecter avec les identifiants que vous venez de créer,
+          trouver un salon près de chez vous et réserver votre premier créneau en priorité.
+        </p>
+        <a class="bouton bouton-or bouton-formulaire" href="http://localhost:8081" target="_blank" rel="noopener">Ouvrir l'application →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-marque">
+    <img src="assets/logo-embleme.png" alt="" />
+    <span>© 2026 The Barbs. Projet en développement.</span>
+  </div>
+  <span class="liens-legaux"><a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></span>
+  <span>Cartographie © contributeurs OpenStreetMap</span>
+</footer>
+
+<script>
+  document.getElementById('formulaireClient').addEventListener('submit', function (event) {
+    event.preventDefault();
+    const mdp1 = document.getElementById('motdepasse').value;
+    const mdp2 = document.getElementById('motdepasse2').value;
+    if (mdp1 !== mdp2) {
+      alert('Les deux mots de passe ne correspondent pas.');
+      return;
+    }
+    document.getElementById('carteFormulaire').classList.add('succes');
+    document.getElementById('etatSucces').classList.add('visible');
+  });
+</script>
+
+</body>
+</html>

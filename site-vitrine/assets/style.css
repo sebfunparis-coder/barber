@@ -1,0 +1,478 @@
+/* Design system partagé du site vitrine The Barbs — utilisé par les pages
+   annexes (salons.html, salon-detail.html, pour-les-barbiers.html).
+   index.html garde son propre <style> intact : ce fichier ne le remplace pas,
+   il évite juste de dupliquer ces règles dans chaque nouvelle page. */
+
+:root {
+  --pole-rouge: #9c332b;
+  --pole-bleu: #2f4b63;
+  --noir: #0d0d0d;
+  --noir-doux: #1a1a1a;
+  --blanc: #fafaf8;
+  --cuivre: #b87333;
+  --or: #c9a24b;
+  --gris: #8a8a8a;
+  --gris-clair: #e5e3df;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--noir);
+  background: var(--blanc);
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+.conteneur {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ===== Header ===== */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(13, 13, 13, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.barre-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  max-width: 1140px;
+  margin: 0 auto;
+  gap: 20px;
+}
+
+.logo-barre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.logo-barre img { height: 68px; width: auto; }
+
+.logo-barre span {
+  color: var(--blanc);
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+
+.logo-barre span em { font-style: normal; color: var(--or); }
+
+.nav-liens {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+}
+
+.nav-liens a {
+  color: var(--gris-clair);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s;
+  white-space: nowrap;
+}
+
+.nav-liens a:hover, .nav-liens a.actif { color: var(--or); }
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bouton:hover { transform: translateY(-1px); }
+
+.bouton-or {
+  background: linear-gradient(135deg, var(--or), var(--cuivre));
+  color: var(--noir);
+  box-shadow: 0 8px 24px rgba(201, 162, 75, 0.25);
+}
+
+.bouton-contour {
+  background: transparent;
+  color: var(--blanc);
+  border: 1px solid rgba(255,255,255,0.25);
+}
+
+.bouton-contour:hover { border-color: var(--or); color: var(--or); }
+
+.bouton-contour-sombre {
+  background: transparent;
+  color: var(--noir);
+  border: 1px solid rgba(13,13,13,0.25);
+}
+.bouton-contour-sombre:hover { border-color: var(--cuivre); color: var(--cuivre); }
+
+/* ===== Sections génériques ===== */
+section { padding: 84px 24px; }
+
+.eyebrow {
+  color: var(--cuivre);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.titre-section {
+  font-size: clamp(28px, 4vw, 40px);
+  max-width: 620px;
+  margin-bottom: 16px;
+}
+
+.texte-section {
+  color: #4a4a4a;
+  max-width: 560px;
+  font-size: 16px;
+}
+
+.en-tete-section { text-align: center; margin: 0 auto 56px; max-width: 700px; }
+.en-tete-section .texte-section { margin: 0 auto; }
+
+/* ===== Section sombre (réutilisée telle quelle) ===== */
+.section-sombre {
+  background: var(--noir);
+  color: var(--blanc);
+  position: relative;
+  overflow: hidden;
+}
+
+.section-sombre .texte-section { color: var(--gris-clair); }
+
+.barbe-filigrane {
+  position: absolute;
+  right: -40px;
+  bottom: -60px;
+  width: 380px;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.badge-partenaire {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.badge-partenaire img { height: 34px; width: auto; }
+.badge-partenaire span {
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--or);
+  font-weight: 700;
+}
+
+.liste-avantages {
+  list-style: none;
+  padding: 0;
+  margin: 28px 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.liste-avantages li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 15px;
+  color: var(--gris-clair);
+}
+
+.puce {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--or), var(--cuivre));
+  color: var(--noir);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.tag-reservable {
+  background: rgba(201, 162, 75, 0.15);
+  color: var(--or);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tag-affiche {
+  background: rgba(255,255,255,0.08);
+  color: var(--gris);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ===== CTA final (réutilisé tel quel) ===== */
+.cta-finale {
+  text-align: center;
+  background: linear-gradient(135deg, #171310, var(--noir));
+  color: var(--blanc);
+  padding: 72px 32px 88px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-finale .carotte-cta {
+  position: absolute;
+  height: 150px;
+  opacity: 0.85;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.cta-finale .carotte-cta.gauche { left: 6%; }
+.cta-finale .carotte-cta.droite { right: 6%; }
+
+.cta-finale h2 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 16px; position: relative; }
+.cta-finale p { color: var(--gris-clair); max-width: 480px; margin: 0 auto 32px; position: relative; }
+.cta-finale .bouton { position: relative; }
+
+/* ===== Footer (réutilisé tel quel) ===== */
+footer {
+  border-top: 1px solid var(--gris-clair);
+  padding: 32px 24px;
+  font-size: 13px;
+  color: var(--gris);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-marque { display: flex; align-items: center; gap: 8px; }
+.footer-marque img { height: 28px; width: auto; opacity: 0.85; }
+
+footer a { color: var(--cuivre); text-decoration: underline; }
+footer a:hover { color: var(--or); }
+
+/* Ruban façon barber pole */
+.ruban {
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--pole-rouge) 0 16px,
+    var(--blanc) 16px 32px,
+    var(--pole-bleu) 32px 48px,
+    var(--blanc) 48px 64px
+  );
+}
+
+/* Séparateur de marque entre les blocs */
+.separateur-marque {
+  background: var(--noir);
+  padding: 26px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.separateur-marque img { height: 52px; width: auto; }
+
+.separateur-marque span {
+  color: var(--blanc);
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: 0.02em;
+}
+
+.separateur-marque span em { font-style: normal; color: var(--or); }
+
+@media (max-width: 1100px) {
+  .nav-liens { display: none; }
+}
+
+@media (max-width: 900px) {
+  .barbe-filigrane { display: none; }
+}
+
+@media (max-width: 480px) {
+  .logo-barre img { height: 42px; }
+  .logo-barre span { font-size: 17px; }
+  .barre-nav .bouton { padding: 10px 14px; font-size: 12.5px; }
+}
+
+/* ===== Formulaires (inscription client / salon) ===== */
+.section-formulaire {
+  padding: 56px 24px 96px;
+  display: flex;
+  justify-content: center;
+}
+
+.carte-formulaire {
+  width: 100%;
+  max-width: 560px;
+  background: var(--blanc);
+  border: 1px solid var(--gris-clair);
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.06);
+}
+
+.carte-formulaire .en-tete-formulaire { text-align: center; margin-bottom: 32px; }
+.carte-formulaire .en-tete-formulaire h1 { font-size: 26px; margin-bottom: 8px; }
+.carte-formulaire .en-tete-formulaire p { color: var(--gris); font-size: 14px; margin: 0; }
+
+.gratuit-puce {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(201,162,75,0.12);
+  color: var(--cuivre);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+.groupe-champ { margin-bottom: 18px; }
+.groupe-champ label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3a3a3a;
+  margin-bottom: 7px;
+}
+
+.groupe-champ input,
+.groupe-champ textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--gris-clair);
+  font-size: 14.5px;
+  font-family: inherit;
+  color: var(--noir);
+}
+
+.groupe-champ input:focus,
+.groupe-champ textarea:focus {
+  outline: none;
+  border-color: var(--or);
+}
+
+.groupe-champ textarea { resize: vertical; min-height: 80px; }
+
+.ligne-deux-champs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.separateur-section-formulaire {
+  border: none;
+  border-top: 1px solid var(--gris-clair);
+  margin: 28px 0 24px;
+}
+
+.sous-titre-formulaire {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cuivre);
+  margin-bottom: 16px;
+  display: block;
+}
+
+.ligne-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--gris);
+  margin: 20px 0 24px;
+}
+.ligne-checkbox input { margin-top: 3px; }
+.ligne-checkbox a { color: var(--cuivre); text-decoration: underline; }
+.ligne-checkbox a:hover { color: var(--or); }
+
+.bouton-formulaire {
+  width: 100%;
+  padding: 15px;
+  font-size: 15px;
+}
+
+.note-bas-formulaire {
+  text-align: center;
+  font-size: 13px;
+  color: var(--gris);
+  margin-top: 20px;
+}
+.note-bas-formulaire a { color: var(--cuivre); font-weight: 600; }
+.note-bas-formulaire a:hover { color: var(--or); }
+
+/* État de succès (après soumission JS, sans backend) */
+.etat-succes { display: none; text-align: center; }
+.etat-succes.visible { display: block; }
+.carte-formulaire.succes .contenu-formulaire { display: none; }
+
+.icone-succes {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--or), var(--cuivre));
+  color: var(--noir);
+  font-size: 28px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+}
+
+.etat-succes h2 { font-size: 22px; margin-bottom: 12px; }
+.etat-succes p { color: #4a4a4a; font-size: 14.5px; max-width: 400px; margin: 0 auto 24px; line-height: 1.55; }
+
+@media (max-width: 560px) {
+  .carte-formulaire { padding: 28px 22px; }
+  .ligne-deux-champs { grid-template-columns: 1fr; }
+}

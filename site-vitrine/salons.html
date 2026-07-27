@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Barbs — Trouvez un salon près de chez vous</title>
+<meta name="description" content="Plus de 2 500 barbershops déjà référencés. Cherchez, comparez, et réservez en priorité dans nos salons partenaires." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* ===== Hero recherche ===== */
+  .hero-recherche {
+    background: radial-gradient(circle at 15% 0%, #232323 0%, var(--noir) 55%);
+    color: var(--blanc);
+    padding: 64px 24px 56px;
+    text-align: center;
+  }
+
+  .hero-recherche h1 { font-size: clamp(30px, 4.5vw, 46px); font-weight: 900; max-width: 720px; margin: 0 auto 16px; }
+  .hero-recherche h1 em { font-style: normal; background: linear-gradient(135deg, var(--or), var(--cuivre)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-recherche p { max-width: 560px; margin: 0 auto 36px; color: var(--gris-clair); font-size: 16.5px; }
+
+  .stats-avantages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  .stat-carte {
+    background: var(--noir-doux);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: left;
+  }
+
+  .stat-carte strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    color: var(--or);
+    margin-bottom: 6px;
+  }
+
+  .stat-carte span { font-size: 13.5px; color: var(--gris-clair); line-height: 1.45; }
+
+  /* ===== Barre de recherche ===== */
+  .barre-recherche {
+    background: var(--blanc);
+    border-bottom: 1px solid var(--gris-clair);
+    position: sticky;
+    top: 84px;
+    z-index: 15;
+    padding: 18px 24px;
+  }
+
+  .barre-recherche .interieur {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .champ-recherche {
+    flex: 1;
+    min-width: 220px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--gris-clair);
+    font-size: 14.5px;
+    font-family: inherit;
+  }
+
+  .champ-recherche:focus { outline: none; border-color: var(--or); }
+
+  .puce-filtre {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--gris-clair);
+    background: var(--blanc);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #4a4a4a;
+    transition: all 0.15s ease;
+  }
+
+  .puce-filtre.actif {
+    background: linear-gradient(135deg, var(--or), var(--cuivre));
+    border-color: transparent;
+    color: var(--noir);
+  }
+
+  .compteur-resultats { font-size: 13px; color: var(--gris); white-space: nowrap; }
+
+  /* ===== Grille salons ===== */
+  .grille-annuaire {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 44px;
+  }
+
+  .carte-annuaire {
+    background: var(--blanc);
+    border: 1px solid var(--gris-clair);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .carte-annuaire:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(0,0,0,0.08); }
+
+  .vignette-annuaire {
+    height: 130px;
+    background: var(--noir-doux);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .vignette-annuaire img { width: 100%; height: 100%; object-fit: cover; }
+
+  .corps-annuaire { padding: 16px 18px 18px; }
+
+  .ligne-titre-annuaire {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .corps-annuaire h3 { font-size: 16px; font-family: 'Inter', sans-serif; font-weight: 700; }
+  .meta-annuaire { font-size: 12.5px; color: var(--gris); margin-bottom: 2px; }
+
+  .lien-fiche {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cuivre);
+  }
+
+  .lien-fiche:hover { color: var(--or); }
+
+  .note-plus {
+    text-align: center;
+    margin-top: 48px;
+    color: var(--gris);
+    font-size: 14px;
+  }
+
+  .chargement-annuaire {
+    text-align: center;
+    color: var(--gris);
+    font-size: 14px;
+    margin-top: 44px;
+  }
+
+  @media (max-width: 900px) {
+    .stats-avantages { grid-template-columns: 1fr; }
+    .grille-annuaire { grid-template-columns: repeat(2, 1fr); }
+    .barre-recherche { top: 0; }
+  }
+
+  @media (max-width: 560px) {
+    .grille-annuaire { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barre-nav">
+    <a class="logo-barre" href="index.html">
+      <img src="assets/logo-embleme.png" alt="" />
+      <span>The <em>Barbs</em></span>
+    </a>
+    <nav class="nav-liens">
+      <a href="index.html">Accueil</a>
+      <a href="salons.html" class="actif">Trouver un salon</a>
+      <a href="pour-les-barbus.html">Pour les barbus</a>
+      <a href="pour-les-barbiers.html">Pour les barbiers</a>
+    </nav>
+    <a class="bouton bouton-or" href="inscription-client.html">Créer mon compte gratuit</a>
+  </div>
+</header>
+
+<div class="ruban" aria-hidden="true"></div>
+
+<section class="hero-recherche">
+  <div class="conteneur">
+    <h1>Plus de <em>2 500 barbershops</em> déjà référencés</h1>
+    <p>Cherchez librement, comparez les avis — créez un compte gratuit pour voir les tarifs, les coordonnées et réserver votre créneau.</p>
+    <div class="stats-avantages">
+      <div class="stat-carte">
+        <strong id="statTotalSalons">2 500+</strong>
+        <span>Salons déjà référencés sur la carte, avec de nouveaux partenaires chaque semaine.</span>
+      </div>
+      <div class="stat-carte">
+        <strong>Priorité</strong>
+        <span>Un rendez-vous pris via l'app passe avant les clients sans réservation, dans tous nos salons partenaires. Fini l'attente.</span>
+      </div>
+      <div class="stat-carte">
+        <strong>Fidélité</strong>
+        <span>Tous les 20 coupes ou tailles de barbe réservées via l'app, un pot de cire offert par The Barbs.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="barre-recherche">
+  <div class="interieur">
+    <input class="champ-recherche" id="champRecherche" type="text" placeholder="Nom d'un salon, d'un quartier..." />
+    <button class="puce-filtre actif" data-filtre="tous">Tous</button>
+    <button class="puce-filtre" data-filtre="reservable">Réservables uniquement</button>
+    <span class="compteur-resultats" id="compteurResultats"></span>
+  </div>
+</div>
+
+<section>
+  <div class="conteneur">
+    <p class="chargement-annuaire" id="chargementAnnuaire">Chargement des salons…</p>
+    <div class="grille-annuaire" id="grilleAnnuaire"></div>
+    <p class="note-plus">Aperçu de quelques-uns des <span id="statNotePlus">2 500+</span> salons déjà référencés. La carte complète et interactive est disponible dans l'application.</p>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<div class="cta-finale">
+  <img class="carotte-cta gauche" src="assets/icones/carotte.png" alt="" aria-hidden="true" />
+  <img class="carotte-cta droite" src="assets/icones/carotte.png" alt="" aria-hidden="true" />
+  <h2>Voir les tarifs et réserver ?</h2>
+  <p>Créez votre compte gratuitement pour consulter les prix, les coordonnées, et réserver en priorité dans nos salons partenaires.</p>
+  <a class="bouton bouton-or" href="inscription-client.html">Créer mon compte gratuit →</a>
+</div>
+
+<footer>
+  <div class="footer-marque">
+    <img src="assets/logo-embleme.png" alt="" />
+    <span>© 2026 The Barbs. Projet en développement.</span>
+  </div>
+  <span class="liens-legaux"><a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></span>
+  <span>Cartographie © contributeurs OpenStreetMap</span>
+</footer>
+
+<script src="assets/supabase-config.js"></script>
+<script>
+  const champ = document.getElementById('champRecherche');
+  const puces = document.querySelectorAll('.puce-filtre');
+  const compteur = document.getElementById('compteurResultats');
+  const grille = document.getElementById('grilleAnnuaire');
+  const chargementAnnuaire = document.getElementById('chargementAnnuaire');
+  let filtreActif = 'tous';
+  let cartes = [];
+
+  function echapper(texte) {
+    const div = document.createElement('div');
+    div.textContent = texte ?? '';
+    return div.innerHTML;
+  }
+
+  // Tant qu'un salon n'a pas mis en ligne son propre logo, on affiche une vraie
+  // photo de salon (issue de nos visuels) plutôt qu'une simple initiale — le
+  // choix est stable pour un même salon (basé sur son id), pas rechargé à chaque vue.
+  const NB_PHOTOS_PLACEHOLDER = 8;
+  function photoPlaceholder(id) {
+    const somme = Array.from(String(id)).reduce((acc, car) => acc + car.charCodeAt(0), 0);
+    return `assets/photos/barbershop-${(somme % NB_PHOTOS_PLACEHOLDER) + 1}.jpg`;
+  }
+
+  function construireCarte(salon) {
+    const vignette = `<img src="${echapper(salon.logo_url || photoPlaceholder(salon.id))}" alt="${echapper(salon.nom)}" />`;
+    const estReservable = salon.statut === 'reservable';
+    const badge = estReservable
+      ? '<span class="tag-reservable">Réservable</span>'
+      : '<span class="tag-affiche">Affiché</span>';
+    const meta = salon.nombre_avis > 0
+      ? `★ ${Number(salon.note_moyenne).toFixed(1)} (${salon.nombre_avis} avis)`
+      : (estReservable ? 'Nouveau partenaire' : 'Non partenaire');
+
+    const article = document.createElement('article');
+    article.className = 'carte-annuaire';
+    article.dataset.nom = (salon.nom || '').toLowerCase();
+    article.dataset.statut = salon.statut;
+    article.innerHTML = `
+      <div class="vignette-annuaire">${vignette}</div>
+      <div class="corps-annuaire">
+        <div class="ligne-titre-annuaire"><h3>${echapper(salon.nom)}</h3>${badge}</div>
+        <div class="meta-annuaire">${echapper(salon.ville) || 'Ville non renseignée'}</div>
+        <div class="meta-annuaire">${meta}</div>
+        <a class="lien-fiche" href="salon-detail.html?id=${encodeURIComponent(salon.id)}">Voir la fiche →</a>
+      </div>
+    `;
+    return article;
+  }
+
+  function appliquerFiltres() {
+    const recherche = champ.value.trim().toLowerCase();
+    let visibles = 0;
+    cartes.forEach((carte) => {
+      const correspondNom = carte.dataset.nom.includes(recherche);
+      const correspondFiltre = filtreActif === 'tous' || carte.dataset.statut === filtreActif;
+      const visible = correspondNom && correspondFiltre;
+      carte.style.display = visible ? '' : 'none';
+      if (visible) visibles++;
+    });
+    compteur.textContent = visibles + ' salon' + (visibles > 1 ? 's' : '');
+  }
+
+  champ.addEventListener('input', appliquerFiltres);
+  puces.forEach((puce) => {
+    puce.addEventListener('click', () => {
+      puces.forEach((p) => p.classList.remove('actif'));
+      puce.classList.add('actif');
+      filtreActif = puce.dataset.filtre;
+      appliquerFiltres();
+    });
+  });
+
+  async function charger() {
+    try {
+      const [total, salons] = await Promise.all([
+        supabaseCount('salons_annuaire_public?select=id'),
+        supabaseFetch('salons_annuaire_public?select=id,nom,ville,statut,note_moyenne,nombre_avis,logo_url&order=nombre_avis.desc,note_moyenne.desc,nom.asc&limit=60'),
+      ]);
+
+      if (total) {
+        const texte = total.toLocaleString('fr-FR') + '+';
+        document.getElementById('statTotalSalons').textContent = texte;
+        document.getElementById('statNotePlus').textContent = texte;
+      }
+
+      salons.forEach((salon) => {
+        const carte = construireCarte(salon);
+        grille.appendChild(carte);
+        cartes.push(carte);
+      });
+      chargementAnnuaire.style.display = 'none';
+      appliquerFiltres();
+    } catch (erreur) {
+      chargementAnnuaire.textContent = "Impossible de charger les salons pour l'instant. Réessayez dans un instant.";
+    }
+  }
+
+  charger();
+</script>
+
+</body>
+</html>

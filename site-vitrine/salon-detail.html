@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Le Rasoir d'Or — The Barbs</title>
+<meta name="description" content="Fiche salon The Barbs : photos, spécialités et avis. Créez un compte gratuit pour voir les tarifs, les coordonnées et réserver." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .fil-ariane {
+    padding: 18px 24px 0;
+    max-width: 1140px;
+    margin: 0 auto;
+    font-size: 13px;
+    color: var(--gris);
+  }
+  .fil-ariane a { color: var(--cuivre); font-weight: 600; }
+  .fil-ariane a:hover { color: var(--or); }
+
+  .banniere-salon {
+    height: 280px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 18px;
+  }
+  .banniere-salon img { width: 100%; height: 100%; object-fit: cover; }
+  .banniere-salon::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(13,13,13,0.1) 40%, rgba(13,13,13,0.85) 100%);
+  }
+
+  .entete-salon {
+    max-width: 1140px;
+    margin: -78px auto 0;
+    padding: 0 24px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+
+  .vignette-salon {
+    width: 96px; height: 96px;
+    border-radius: 18px;
+    background: var(--noir-doux);
+    border: 3px solid var(--blanc);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--or);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  .vignette-salon img { width: 100%; height: 100%; object-fit: cover; }
+
+  .infos-entete-salon { color: var(--blanc); padding-bottom: 8px; }
+  .infos-entete-salon h1 { font-size: 30px; margin-bottom: 6px; }
+  .ligne-badges-salon { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+
+  .bloc-coordonnees {
+    max-width: 1140px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+  }
+
+  .zone-verrouillee { position: relative; border-radius: 14px; overflow: hidden; }
+  .contenu-flou { filter: blur(7px); user-select: none; pointer-events: none; }
+  .verrou-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 20px;
+    background: rgba(250,250,248,0.72);
+  }
+  .verrou-overlay.sombre { background: rgba(13,13,13,0.72); }
+  .verrou-icone {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--or), var(--cuivre));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+  }
+  .verrou-texte { font-size: 13.5px; font-weight: 600; max-width: 280px; }
+  .verrou-overlay.sombre .verrou-texte { color: var(--blanc); }
+  .verrou-overlay .bouton { padding: 10px 20px; font-size: 13px; }
+
+  .coordonnees-carte {
+    background: var(--noir-doux);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    color: var(--blanc);
+    min-height: 92px;
+    align-items: center;
+  }
+  .coordonnees-carte div span { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gris); margin-bottom: 4px; }
+  .coordonnees-carte div strong { font-size: 15px; }
+  .coordonnees-carte-secondaire { min-height: 76px; }
+  .bloc-coordonnees .zone-verrouillee { margin-top: 12px; }
+
+  .grille-contenu {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 56px 24px 24px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 56px;
+  }
+
+  .badges-specialites { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px; }
+  .badge-specialite {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--gris-clair);
+    font-size: 13px;
+    font-weight: 600;
+    color: #3a3a3a;
+  }
+
+  .galerie-salon {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .galerie-salon img { border-radius: 10px; aspect-ratio: 1; object-fit: cover; }
+
+  .tableau-tarifs { margin-top: 16px; }
+  .ligne-tarif {
+    display: flex; justify-content: space-between; padding: 13px 0;
+    border-bottom: 1px solid var(--gris-clair);
+    font-size: 14.5px;
+  }
+  .ligne-tarif .duree { color: var(--gris); font-size: 12.5px; }
+  .ligne-tarif .prix { font-weight: 700; color: var(--cuivre); }
+
+  .carte-avis-detail {
+    background: var(--blanc);
+    border: 1px solid var(--gris-clair);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .carte-avis-detail .note { color: var(--or); font-weight: 700; font-size: 13.5px; margin-bottom: 6px; }
+  .carte-avis-detail p { margin: 0; font-size: 14px; color: #4a4a4a; }
+
+  .barre-reserver {
+    position: sticky;
+    bottom: 0;
+    background: rgba(13,13,13,0.95);
+    backdrop-filter: blur(8px);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    z-index: 15;
+  }
+  .barre-reserver span { color: var(--gris-clair); font-size: 13.5px; }
+
+  .vignette-salon img { width: 100%; height: 100%; object-fit: cover; border-radius: 15px; }
+  .avertissement-affiche {
+    max-width: 1140px;
+    margin: 18px auto 0;
+    padding: 0 24px;
+  }
+  .avertissement-affiche .contenu {
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--gris-clair);
+    color: #5a5a5a;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 860px) {
+    .grille-contenu { grid-template-columns: 1fr; }
+    .coordonnees-carte { flex-direction: column; gap: 14px; }
+    .entete-salon { margin-top: -60px; }
+    .banniere-salon { height: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barre-nav">
+    <a class="logo-barre" href="index.html">
+      <img src="assets/logo-embleme.png" alt="" />
+      <span>The <em>Barbs</em></span>
+    </a>
+    <nav class="nav-liens">
+      <a href="index.html">Accueil</a>
+      <a href="salons.html" class="actif">Trouver un salon</a>
+      <a href="pour-les-barbus.html">Pour les barbus</a>
+      <a href="pour-les-barbiers.html">Pour les barbiers</a>
+    </nav>
+    <a class="bouton bouton-or" href="inscription-client.html">Créer mon compte gratuit</a>
+  </div>
+</header>
+
+<div class="fil-ariane"><a href="salons.html">← Retour aux salons</a></div>
+
+<div class="banniere-salon">
+  <img id="banniereImg" src="assets/photos/barbershop-7.jpg" alt="Intérieur du salon" />
+</div>
+
+<div class="entete-salon">
+  <div class="vignette-salon" id="vignetteSalon">R</div>
+  <div class="infos-entete-salon">
+    <h1 id="nomSalonTitre">Le Rasoir d'Or</h1>
+    <div class="ligne-badges-salon">
+      <span id="badgeStatutSalon" class="tag-reservable">Réservable</span>
+      <span id="noteSalonTexte">★ 4.9 (112 avis)</span>
+    </div>
+  </div>
+</div>
+
+<div class="avertissement-affiche" id="avertissementAffiche" style="display:none;">
+  <p class="contenu">
+    Ce salon est affiché à titre indicatif (données publiques) et n'est pas encore partenaire The Barbs.
+    La réservation en ligne n'est pas disponible pour l'instant.
+  </p>
+</div>
+
+<div class="bloc-coordonnees">
+  <div class="coordonnees-carte">
+    <div><span>Horaires</span><strong id="horairesSalonTexte">Mar–Sam · 9h–19h</strong></div>
+  </div>
+  <div class="zone-verrouillee">
+    <div class="contenu-flou">
+      <div class="coordonnees-carte coordonnees-carte-secondaire">
+        <div><span>Adresse</span><strong>•••• •••••••• •• ••••</strong></div>
+        <div><span>Téléphone</span><strong>•• •• •• •• ••</strong></div>
+      </div>
+    </div>
+    <div class="verrou-overlay sombre">
+      <div class="verrou-icone">🔒</div>
+      <p class="verrou-texte">Créez un compte gratuit pour voir l'adresse exacte, le téléphone et réserver.</p>
+      <a class="bouton bouton-or" href="inscription-client.html">Créer mon compte</a>
+    </div>
+  </div>
+</div>
+
+<div class="grille-contenu">
+  <div>
+    <span class="eyebrow">À propos</span>
+    <h2 id="titreAPropos" class="titre-section">Une adresse de quartier, un savoir-faire de précision</h2>
+    <p class="texte-section" id="descriptionSalon">
+      Depuis 2018, Le Rasoir d'Or accueille ses clients dans un cadre chaleureux entre Bastille et Oberkampf.
+      L'équipe est spécialisée dans les dégradés nets, la taille de barbe au rasoir traditionnel et les rituels
+      chauds — dans le respect du geste, sans jamais brusquer le rendez-vous.
+    </p>
+    <div class="badges-specialites" id="badgesSpecialites">
+      <span class="badge-specialite">Dégradé américain</span>
+      <span class="badge-specialite">Barbe au rasoir</span>
+      <span class="badge-specialite">Rituel serviette chaude</span>
+      <span class="badge-specialite">Coupe enfant</span>
+      <span class="badge-specialite">Coloration homme</span>
+      <span class="badge-specialite">Dessin de contours</span>
+    </div>
+
+    <span class="eyebrow" style="margin-top: 40px; display: block;">Galerie</span>
+    <div class="galerie-salon" id="galerieSalon">
+      <img src="assets/photos/barbershop-1.jpg" alt="" loading="lazy" />
+      <img src="assets/photos/barbershop-6.jpg" alt="" loading="lazy" />
+      <img src="assets/photos/resultat-3.jpg" alt="" loading="lazy" />
+    </div>
+
+    <span class="eyebrow" style="margin-top: 40px; display: block;">Avis clients</span>
+    <div id="listeAvis">
+      <div class="carte-avis-detail">
+        <div class="note">★★★★★</div>
+        <p>« Le meilleur dégradé qu'on m'ait jamais fait dans le quartier. Accueil impeccable. »</p>
+      </div>
+      <div class="carte-avis-detail">
+        <div class="note">★★★★★</div>
+        <p>« Réservé via l'app, pris à l'heure pile, aucune attente. Exactement ce qu'il me fallait. »</p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <span class="eyebrow">Prestations &amp; tarifs</span>
+    <div class="zone-verrouillee" id="zonePrestations">
+      <div class="contenu-flou tableau-tarifs" id="tableauTarifs">
+        <div class="ligne-tarif"><div>Coupe classique<div class="duree">30 min</div></div><span class="prix">•• €</span></div>
+        <div class="ligne-tarif"><div>Dégradé + barbe<div class="duree">45 min</div></div><span class="prix">•• €</span></div>
+        <div class="ligne-tarif"><div>Rasage traditionnel<div class="duree">30 min</div></div><span class="prix">•• €</span></div>
+        <div class="ligne-tarif"><div>Coupe enfant<div class="duree">20 min</div></div><span class="prix">•• €</span></div>
+      </div>
+      <div class="verrou-overlay">
+        <div class="verrou-icone">🔒</div>
+        <p class="verrou-texte">Les tarifs sont réservés aux membres. Inscription gratuite en moins d'une minute.</p>
+        <a class="bouton bouton-or" href="inscription-client.html">Voir les tarifs</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="barre-reserver">
+  <span id="texteBarreReserver">Envie de ce créneau ?</span>
+  <a class="bouton bouton-or" id="boutonBarreReserver" href="inscription-client.html">Créer un compte pour réserver →</a>
+</div>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<footer>
+  <div class="footer-marque">
+    <img src="assets/logo-embleme.png" alt="" />
+    <span>© 2026 The Barbs. Projet en développement.</span>
+  </div>
+  <span class="liens-legaux"><a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></span>
+  <span>Cartographie © contributeurs OpenStreetMap</span>
+</footer>
+
+<script src="assets/supabase-config.js"></script>
+<script>
+  const idSalon = new URLSearchParams(window.location.search).get('id');
+
+  function echapper(texte) {
+    const div = document.createElement('div');
+    div.textContent = texte ?? '';
+    return div.innerHTML;
+  }
+
+  // Tant qu'un salon n'a pas mis en ligne son propre logo/bannière, on affiche une
+  // vraie photo de salon plutôt qu'une initiale — choix stable pour un même salon.
+  const NB_PHOTOS_PLACEHOLDER = 8;
+  function photoPlaceholder(id) {
+    const somme = Array.from(String(id)).reduce((acc, car) => acc + car.charCodeAt(0), 0);
+    return `assets/photos/barbershop-${(somme % NB_PHOTOS_PLACEHOLDER) + 1}.jpg`;
+  }
+
+  async function chargerSalonReel(id) {
+    const [salons, prestations, avis, photos] = await Promise.all([
+      supabaseFetch(`salons_annuaire_public?select=*&id=eq.${id}`),
+      supabaseFetch(`prestations_annuaire_public?select=nom,duree_minutes&salon_id=eq.${id}`),
+      supabaseFetch(`avis?select=note,commentaire&salon_id=eq.${id}&order=created_at.desc&limit=6`),
+      supabaseFetch(`photos_salon?select=url&salon_id=eq.${id}&order=created_at.desc&limit=6`),
+    ]);
+
+    const salon = salons[0];
+    if (!salon) return false;
+
+    document.title = `${salon.nom} — The Barbs`;
+    document.getElementById('nomSalonTitre').textContent = salon.nom;
+    document.getElementById('titreAPropos').textContent = `${salon.nom} en quelques mots`;
+
+    const estReservable = salon.statut === 'reservable';
+    const badge = document.getElementById('badgeStatutSalon');
+    badge.textContent = estReservable ? 'Réservable' : 'Affiché';
+    badge.className = estReservable ? 'tag-reservable' : 'tag-affiche';
+
+    document.getElementById('noteSalonTexte').textContent =
+      salon.nombre_avis > 0 ? `★ ${Number(salon.note_moyenne).toFixed(1)} (${salon.nombre_avis} avis)` : 'Nouveau sur The Barbs';
+
+    document.getElementById('horairesSalonTexte').textContent =
+      (salon.horaires && salon.horaires.texte) || 'Non renseignés pour l\'instant';
+
+    document.getElementById('descriptionSalon').textContent =
+      salon.description || `${salon.nom} n'a pas encore ajouté de description.`;
+
+    const photoDeSecours = photoPlaceholder(salon.id);
+    const vignette = document.getElementById('vignetteSalon');
+    vignette.innerHTML = `<img src="${echapper(salon.logo_url || photoDeSecours)}" alt="${echapper(salon.nom)}" />`;
+
+    document.getElementById('banniereImg').src = salon.logo_url || photoDeSecours;
+
+    document.getElementById('avertissementAffiche').style.display = estReservable ? 'none' : '';
+
+    // Spécialités : à défaut d'un champ dédié en base, on reprend les noms
+    // des prestations réellement proposées par ce salon.
+    const badgesSpecialites = document.getElementById('badgesSpecialites');
+    if (prestations.length > 0) {
+      badgesSpecialites.innerHTML = prestations
+        .map((p) => `<span class="badge-specialite">${echapper(p.nom)}</span>`)
+        .join('');
+    } else {
+      badgesSpecialites.style.display = 'none';
+    }
+
+    const galerie = document.getElementById('galerieSalon');
+    if (photos.length > 0) {
+      galerie.innerHTML = photos
+        .map((p) => `<img src="${echapper(p.url)}" alt="" loading="lazy" />`)
+        .join('');
+    } else {
+      galerie.style.display = 'none';
+    }
+
+    const listeAvis = document.getElementById('listeAvis');
+    if (avis.length > 0) {
+      listeAvis.innerHTML = avis
+        .map(
+          (a) => `
+        <div class="carte-avis-detail">
+          <div class="note">${'★'.repeat(a.note)}${'☆'.repeat(5 - a.note)}</div>
+          ${a.commentaire ? `<p>« ${echapper(a.commentaire)} »</p>` : ''}
+        </div>
+      `
+        )
+        .join('');
+    } else {
+      listeAvis.innerHTML = '<p class="texte-section">Aucun avis pour l\'instant.</p>';
+    }
+
+    const zonePrestations = document.getElementById('zonePrestations');
+    if (estReservable && prestations.length > 0) {
+      document.getElementById('tableauTarifs').innerHTML = prestations
+        .map(
+          (p) => `
+        <div class="ligne-tarif"><div>${echapper(p.nom)}<div class="duree">${p.duree_minutes} min</div></div><span class="prix">•• €</span></div>
+      `
+        )
+        .join('');
+    } else {
+      zonePrestations.outerHTML = `<p class="texte-section">${
+        estReservable ? 'Aucune prestation renseignée pour l\'instant.' : "Ce salon n'est pas encore réservable — aucune prestation en ligne."
+      }</p>`;
+    }
+
+    if (!estReservable) {
+      document.getElementById('texteBarreReserver').textContent = 'Réservation indisponible pour ce salon';
+      const boutonBarre = document.getElementById('boutonBarreReserver');
+      boutonBarre.textContent = 'Découvrir des salons réservables →';
+      boutonBarre.href = 'salons.html';
+    }
+
+    return true;
+  }
+
+  if (idSalon) {
+    chargerSalonReel(idSalon).catch(() => {
+      // Échec réseau : on garde la fiche de démonstration affichée par défaut.
+    });
+  }
+</script>
+
+</body>
+</html>

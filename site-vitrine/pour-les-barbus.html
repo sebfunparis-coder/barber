@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Barbs — Pour les barbus</title>
+<meta name="description" content="100% gratuit, pour toujours. Trouvez votre barbier, réservez en priorité et cumulez les avantages fidélité." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .hero-barbus {
+    background: radial-gradient(circle at 15% 0%, #232323 0%, var(--noir) 55%);
+    color: var(--blanc);
+    padding: 76px 24px 64px;
+    text-align: center;
+  }
+  .hero-barbus h1 { font-size: clamp(30px, 4.5vw, 50px); font-weight: 900; max-width: 780px; margin: 0 auto 18px; }
+  .hero-barbus h1 em { font-style: normal; background: linear-gradient(135deg, var(--or), var(--cuivre)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-barbus p { max-width: 560px; margin: 0 auto 32px; color: var(--gris-clair); font-size: 16.5px; }
+  .hero-barbus .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+
+  .stats-avantages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .stat-carte {
+    background: var(--noir-doux);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: left;
+  }
+  .stat-carte strong { display: block; font-family: 'Playfair Display', serif; font-size: 30px; color: var(--or); margin-bottom: 6px; }
+  .stat-carte span { font-size: 13.5px; color: var(--gris-clair); line-height: 1.45; }
+
+  .etapes-mini {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .etape-mini { text-align: center; }
+  .etape-mini .icone-mini { width: 56px; height: 56px; margin: 0 auto 16px; }
+  .etape-mini .icone-mini img { height: 100%; width: auto; margin: 0 auto; }
+  .etape-mini h3 { font-size: 18px; margin-bottom: 8px; }
+  .etape-mini p { font-size: 14px; color: #5a5a5a; margin: 0; }
+
+  .grille-temoignages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .carte-temoignage {
+    background: var(--noir-doux);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .carte-temoignage .photo-temoignage { aspect-ratio: 4/3; }
+  .carte-temoignage .photo-temoignage img { width: 100%; height: 100%; object-fit: cover; }
+  .carte-temoignage .corps-temoignage { padding: 18px 20px 20px; }
+  .carte-temoignage .note-temoignage { color: var(--or); font-size: 13px; margin-bottom: 8px; }
+  .carte-temoignage p { color: var(--gris-clair); font-size: 13.5px; margin: 0; line-height: 1.5; }
+  .carte-temoignage .auteur-temoignage { margin-top: 12px; font-size: 12.5px; color: var(--gris); font-weight: 600; }
+
+  .grille-faq { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; }
+  .item-faq {
+    background: var(--blanc);
+    border: 1px solid var(--gris-clair);
+    border-radius: 14px;
+    padding: 20px 24px;
+  }
+  .item-faq h3 { font-size: 16px; margin-bottom: 8px; }
+  .item-faq p { margin: 0; font-size: 14px; color: #4a4a4a; line-height: 1.55; }
+
+  @media (max-width: 900px) {
+    .stats-avantages { grid-template-columns: 1fr; }
+    .etapes-mini { grid-template-columns: 1fr; }
+    .grille-temoignages { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barre-nav">
+    <a class="logo-barre" href="index.html">
+      <img src="assets/logo-embleme.png" alt="" />
+      <span>The <em>Barbs</em></span>
+    </a>
+    <nav class="nav-liens">
+      <a href="index.html">Accueil</a>
+      <a href="salons.html">Trouver un salon</a>
+      <a href="pour-les-barbus.html" class="actif">Pour les barbus</a>
+      <a href="pour-les-barbiers.html">Pour les barbiers</a>
+    </nav>
+    <a class="bouton bouton-or" href="inscription-client.html">Créer mon compte gratuit</a>
+  </div>
+</header>
+
+<div class="ruban" aria-hidden="true"></div>
+
+<section class="hero-barbus">
+  <div class="conteneur">
+    <span class="badge">100 % gratuit, pour toujours</span>
+    <h1>Rejoignez les <em>barbus</em>. Trouvez votre barbier, sans jamais payer un centime.</h1>
+    <p>Aucun abonnement, aucun frais de réservation, aucune carte bancaire requise. The Barbs est et restera gratuit pour les clients.</p>
+    <div class="hero-actions">
+      <a class="bouton bouton-or" href="inscription-client.html">Créer mon compte gratuitement →</a>
+      <a class="bouton bouton-contour" href="salons.html">Voir les salons</a>
+    </div>
+    <div class="stats-avantages">
+      <div class="stat-carte">
+        <strong>2 500+</strong>
+        <span>Salons déjà référencés, partout où vous en avez besoin.</span>
+      </div>
+      <div class="stat-carte">
+        <strong>Priorité</strong>
+        <span>Votre rendez-vous passe avant les clients sans réservation, dans tous nos salons partenaires.</span>
+      </div>
+      <div class="stat-carte">
+        <strong>Fidélité</strong>
+        <span>Tous les 20 coupes ou tailles de barbe, un pot de cire offert par The Barbs.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<section>
+  <div class="conteneur">
+    <div class="en-tete-section">
+      <span class="eyebrow">Comment ça marche</span>
+      <h2 class="titre-section">Votre compte, gratuit en une minute</h2>
+      <p class="texte-section">Aucune démarche compliquée, aucun engagement — juste un compte pour réserver plus vite et plus près.</p>
+    </div>
+    <div class="etapes-mini">
+      <div class="etape-mini">
+        <div class="icone-mini"><img src="assets/icones/pin-emplacement.png" alt="" /></div>
+        <h3>Créez votre compte</h3>
+        <p>Prénom, e-mail, mot de passe — gratuit, sans carte bancaire, en moins d'une minute.</p>
+      </div>
+      <div class="etape-mini">
+        <div class="icone-mini"><img src="assets/icones/ciseaux.png" alt="" /></div>
+        <h3>Trouvez votre salon</h3>
+        <p>Cherchez parmi plus de 2 500 salons référencés, comparez tarifs et avis.</p>
+      </div>
+      <div class="etape-mini">
+        <div class="icone-mini"><img src="assets/icones/fauteuil.png" alt="" /></div>
+        <h3>Réservez en priorité</h3>
+        <p>Votre créneau passe avant les clients sans rendez-vous, dans tous nos salons partenaires.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<section class="section-sombre">
+  <div class="conteneur">
+    <div class="en-tete-section">
+      <span class="eyebrow">Ils ont rejoint les barbus</span>
+      <h2 class="titre-section" style="color: var(--blanc);">Plus d'attente, que des bonnes coupes</h2>
+    </div>
+    <div class="grille-temoignages">
+      <div class="carte-temoignage">
+        <div class="photo-temoignage"><img src="assets/photos/resultat-2.jpg" alt="" loading="lazy" /></div>
+        <div class="corps-temoignage">
+          <div class="note-temoignage">★★★★★</div>
+          <p>« Réservé un mardi soir, passé avant tout le monde le lendemain matin. Jamais revenu en arrière. »</p>
+          <div class="auteur-temoignage">— Yanis, Paris 11e</div>
+        </div>
+      </div>
+      <div class="carte-temoignage">
+        <div class="photo-temoignage"><img src="assets/photos/resultat-4.jpg" alt="" loading="lazy" /></div>
+        <div class="corps-temoignage">
+          <div class="note-temoignage">★★★★★</div>
+          <p>« Déjà 2 pots de cire gagnés juste en réservant comme d'habitude. Et c'est vraiment gratuit. »</p>
+          <div class="auteur-temoignage">— Thomas, Paris 3e</div>
+        </div>
+      </div>
+      <div class="carte-temoignage">
+        <div class="photo-temoignage"><img src="assets/photos/resultat-6.jpg" alt="" loading="lazy" /></div>
+        <div class="corps-temoignage">
+          <div class="note-temoignage">★★★★★</div>
+          <p>« J'ai trouvé un super salon près de mon nouveau quartier en 2 minutes. Aucune galère. »</p>
+          <div class="auteur-temoignage">— Nordine, Paris 18e</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<section>
+  <div class="conteneur">
+    <div class="en-tete-section">
+      <span class="eyebrow">Questions fréquentes</span>
+      <h2 class="titre-section">Tout est clair, promis</h2>
+    </div>
+    <div class="grille-faq">
+      <div class="item-faq">
+        <h3>Est-ce vraiment 100 % gratuit ?</h3>
+        <p>Oui. La création de compte, la recherche, la comparaison et la réservation sont et resteront gratuites pour les clients. Ce sont les salons qui, s'ils le souhaitent, s'abonnent pour être « réservables ».</p>
+      </div>
+      <div class="item-faq">
+        <h3>Comment fonctionne la priorité en salon ?</h3>
+        <p>Un rendez-vous pris via l'app est honoré avant les clients qui se présentent sans réservation, dans tous nos salons partenaires — fini l'attente en salle.</p>
+      </div>
+      <div class="item-faq">
+        <h3>Comment gagner mon pot de cire ?</h3>
+        <p>Automatiquement : tous les 20 coupes, tailles de barbe ou dégradés réservés via l'app (tous salons confondus), The Barbs vous offre un pot de cire.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<div class="cta-finale">
+  <img class="carotte-cta gauche" src="assets/icones/carotte.png" alt="" aria-hidden="true" />
+  <img class="carotte-cta droite" src="assets/icones/carotte.png" alt="" aria-hidden="true" />
+  <h2>Prêt à rejoindre les barbus ?</h2>
+  <p>Créez votre compte gratuitement, aujourd'hui — ça prend moins d'une minute.</p>
+  <a class="bouton bouton-or" href="inscription-client.html">Créer mon compte gratuitement →</a>
+</div>
+
+<footer>
+  <div class="footer-marque">
+    <img src="assets/logo-embleme.png" alt="" />
+    <span>© 2026 The Barbs. Projet en développement.</span>
+  </div>
+  <span class="liens-legaux"><a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></span>
+  <span>Cartographie © contributeurs OpenStreetMap</span>
+</footer>
+
+</body>
+</html>

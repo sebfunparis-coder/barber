@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Créer ma fiche salon gratuite — The Barbs</title>
+<meta name="description" content="Créez votre compte et votre fiche salon gratuitement. Photos, spécialités et horaires — sans frais de mise en place." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .fond-formulaire {
+    background: radial-gradient(circle at 85% 0%, #232323 0%, var(--noir) 55%);
+  }
+  .carte-formulaire { max-width: 620px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barre-nav">
+    <a class="logo-barre" href="index.html">
+      <img src="assets/logo-embleme.png" alt="" />
+      <span>The <em>Barbs</em></span>
+    </a>
+    <nav class="nav-liens">
+      <a href="index.html">Accueil</a>
+      <a href="salons.html">Trouver un salon</a>
+      <a href="pour-les-barbus.html">Pour les barbus</a>
+      <a href="pour-les-barbiers.html">Pour les barbiers</a>
+    </nav>
+    <a class="bouton bouton-contour" href="inscription-client.html">Je suis client</a>
+  </div>
+</header>
+
+<div class="ruban" aria-hidden="true"></div>
+
+<div class="fond-formulaire">
+  <div class="section-formulaire">
+    <div class="carte-formulaire" id="carteFormulaire">
+      <div class="contenu-formulaire">
+        <div class="en-tete-formulaire">
+          <span class="gratuit-puce">✓ Fiche salon gratuite, sans engagement</span>
+          <h1>Créez votre fiche salon</h1>
+          <p>Votre compte et votre page publique sont créés en une fois — modifiables à tout moment depuis l'application.</p>
+        </div>
+
+        <form id="formulaireSalon">
+          <span class="sous-titre-formulaire">Votre compte</span>
+
+          <div class="groupe-champ">
+            <label for="emailSalon">Adresse e-mail</label>
+            <input id="emailSalon" type="email" placeholder="contact@votresalon.fr" required />
+          </div>
+
+          <div class="ligne-deux-champs">
+            <div class="groupe-champ">
+              <label for="motdepasseSalon">Mot de passe</label>
+              <input id="motdepasseSalon" type="password" placeholder="8 caractères minimum" minlength="8" required />
+            </div>
+            <div class="groupe-champ">
+              <label for="motdepasseSalon2">Confirmation</label>
+              <input id="motdepasseSalon2" type="password" placeholder="8 caractères minimum" minlength="8" required />
+            </div>
+          </div>
+
+          <hr class="separateur-section-formulaire" />
+
+          <span class="sous-titre-formulaire">Votre salon — votre page gratuite</span>
+
+          <div class="groupe-champ">
+            <label for="nomSalon">Nom du salon</label>
+            <input id="nomSalon" type="text" placeholder="Le Rasoir d'Or" required />
+          </div>
+
+          <div class="groupe-champ">
+            <label for="adresseSalon">Adresse</label>
+            <input id="adresseSalon" type="text" placeholder="14 rue Oberkampf, 75011 Paris" required />
+          </div>
+
+          <div class="ligne-deux-champs">
+            <div class="groupe-champ">
+              <label for="telephoneSalon">Téléphone</label>
+              <input id="telephoneSalon" type="tel" placeholder="01 42 XX XX XX" />
+            </div>
+            <div class="groupe-champ">
+              <label for="horairesSalon">Horaires</label>
+              <input id="horairesSalon" type="text" placeholder="Mar–Sam 9h–19h" />
+            </div>
+          </div>
+
+          <div class="groupe-champ">
+            <label for="descriptionSalon">Description &amp; spécialités</label>
+            <textarea id="descriptionSalon" placeholder="Présentez votre salon en quelques mots : ambiance, spécialités (dégradés, barbe au rasoir, coloration...)."></textarea>
+          </div>
+
+          <label class="ligne-checkbox">
+            <input type="checkbox" required />
+            <span>J'accepte les <a href="cgu.html">conditions d'utilisation</a> et la <a href="confidentialite.html">politique de confidentialité</a> de The Barbs. La fiche salon (page, photos, spécialités) est et restera gratuite ; seule l'option « réservable » est un abonnement facultatif.</span>
+          </label>
+
+          <button type="submit" class="bouton bouton-or bouton-formulaire">Créer mon compte et ma fiche gratuitement</button>
+        </form>
+
+        <p class="note-bas-formulaire">Vous cherchez un salon plutôt qu'à en gérer un ? <a href="inscription-client.html">Créez un compte client</a></p>
+      </div>
+
+      <div class="etat-succes" id="etatSucces">
+        <div class="icone-succes">✓</div>
+        <h2>Votre salon est référencé !</h2>
+        <p>
+          Votre fiche est créée et déjà visible des clients. Ouvrez l'application pour ajouter vos photos,
+          détailler vos prestations et — quand vous serez prêt — activer votre agenda en ligne.
+        </p>
+        <a class="bouton bouton-or bouton-formulaire" href="http://localhost:8081" target="_blank" rel="noopener">Ouvrir l'application →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-marque">
+    <img src="assets/logo-embleme.png" alt="" />
+    <span>© 2026 The Barbs. Projet en développement.</span>
+  </div>
+  <span class="liens-legaux"><a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></span>
+  <span>Cartographie © contributeurs OpenStreetMap</span>
+</footer>
+
+<script>
+  document.getElementById('formulaireSalon').addEventListener('submit', function (event) {
+    event.preventDefault();
+    const mdp1 = document.getElementById('motdepasseSalon').value;
+    const mdp2 = document.getElementById('motdepasseSalon2').value;
+    if (mdp1 !== mdp2) {
+      alert('Les deux mots de passe ne correspondent pas.');
+      return;
+    }
+    document.getElementById('carteFormulaire').classList.add('succes');
+    document.getElementById('etatSucces').classList.add('visible');
+  });
+</script>
+
+</body>
+</html>

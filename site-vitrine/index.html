@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Barbs — Trouvez et réservez votre barbier</title>
+<meta name="description" content="L'application qui trouve, compare et réserve votre barbier ou coiffeur homme près de chez vous." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pole-rouge: #9c332b;
+    --pole-bleu: #2f4b63;
+    --noir: #0d0d0d;
+    --noir-doux: #1a1a1a;
+    --blanc: #fafaf8;
+    --cuivre: #b87333;
+    --or: #c9a24b;
+    --gris: #8a8a8a;
+    --gris-clair: #e5e3df;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--noir);
+    background: var(--blanc);
+    line-height: 1.5;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+
+  .conteneur {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ===== Header ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(13, 13, 13, 0.92);
+    backdrop-filter: blur(8px);
+  }
+
+  .barre-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 24px;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  .logo-barre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .logo-barre img { height: 68px; width: auto; }
+
+  .logo-barre span {
+    color: var(--blanc);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 0.02em;
+  }
+
+  .logo-barre span em { font-style: normal; color: var(--or); }
+
+  .nav-liens {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .nav-liens a {
+    color: var(--gris-clair);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-liens a:hover, .nav-liens a.actif { color: var(--or); }
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .bouton:hover { transform: translateY(-1px); }
+
+  .bouton-or {
+    background: linear-gradient(135deg, var(--or), var(--cuivre));
+    color: var(--noir);
+    box-shadow: 0 8px 24px rgba(201, 162, 75, 0.25);
+  }
+
+  .bouton-contour {
+    background: transparent;
+    color: var(--blanc);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .bouton-contour:hover { border-color: var(--or); color: var(--or); }
+
+  /* ===== Hero (scindé texte / photo) ===== */
+  .hero {
+    background: radial-gradient(circle at 15% 0%, #232323 0%, var(--noir) 55%);
+    color: var(--blanc);
+    padding: 76px 24px 88px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(201,162,75,0.05) 0px, rgba(201,162,75,0.05) 1px, transparent 1px, transparent 80px);
+    pointer-events: none;
+  }
+
+  .grille-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.75fr;
+    gap: 56px;
+    align-items: center;
+    position: relative;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border: 1px solid rgba(201, 162, 75, 0.4);
+    border-radius: 999px;
+    color: var(--or);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 26px;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 4.2vw, 58px);
+    font-weight: 900;
+    margin: 0 0 20px;
+    line-height: 1.08;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--or), var(--cuivre));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero p.sous-titre {
+    max-width: 480px;
+    margin: 0 0 36px;
+    color: var(--gris-clair);
+    font-size: 17px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-actions .bouton { padding: 15px 28px; font-size: 15px; }
+
+  .hero-note {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--gris);
+  }
+
+  .hero-visuel {
+    position: relative;
+  }
+
+  .cadre-photo-hero {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(201, 162, 75, 0.35);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.55);
+    aspect-ratio: 4 / 5;
+  }
+
+  .cadre-photo-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+  }
+
+  .cadre-photo-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(13,13,13,0.75) 100%);
+  }
+
+  .etiquette-hero {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    z-index: 1;
+    color: var(--blanc);
+  }
+
+  .etiquette-hero strong { font-family: 'Playfair Display', serif; font-size: 17px; }
+  .etiquette-hero span { display: block; font-size: 12.5px; color: var(--gris-clair); margin-top: 2px; }
+
+  .pole-flottant {
+    position: absolute;
+    width: 74px;
+    top: -30px;
+    right: 26px;
+    filter: drop-shadow(0 12px 20px rgba(0,0,0,0.5));
+    transform: rotate(8deg);
+    z-index: 2;
+  }
+
+  /* ===== Sections génériques ===== */
+  section { padding: 84px 24px; }
+
+  .eyebrow {
+    color: var(--cuivre);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .titre-section {
+    font-size: clamp(28px, 4vw, 40px);
+    max-width: 620px;
+    margin-bottom: 16px;
+  }
+
+  .texte-section {
+    color: #4a4a4a;
+    max-width: 560px;
+    font-size: 16px;
+  }
+
+  .en-tete-section { text-align: center; margin: 0 auto 56px; max-width: 700px; }
+  .en-tete-section .texte-section { margin: 0 auto; }
+
+  /* ===== Étapes ===== */
+  .etapes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  .etape {
+    background: var(--blanc);
+    border: 1px solid var(--gris-clair);
+    border-radius: 16px;
+    padding: 30px 28px 32px;
+    position: relative;
+  }
+
+  .etape .icone-etape {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .etape .icone-etape img { height: 100%; width: auto; }
+
+  .etape .numero {
+    position: absolute;
+    top: 28px;
+    right: 26px;
+    font-family: 'Playfair Display', serif;
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--gris-clair);
+    line-height: 1;
+  }
+
+  .etape h3 { font-size: 20px; margin-bottom: 10px; }
+  .etape p { color: #5a5a5a; font-size: 14.5px; margin: 0; }
+
+  /* ===== Galerie ambiance ===== */
+  .section-galerie { background: var(--blanc); }
+
+  .mosaique {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 130px;
+    gap: 14px;
+  }
+
+  .mosaique figure {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .mosaique img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .mosaique figure:hover img { transform: scale(1.05); }
+
+  .mosaique .grande { grid-column: span 2; grid-row: span 3; }
+  .mosaique .moyenne { grid-column: span 2; grid-row: span 2; }
+  .mosaique .petite { grid-column: span 1; grid-row: span 2; }
+
+  /* ===== Résultats (portraits) ===== */
+  .section-resultats { background: var(--noir); color: var(--blanc); }
+  .section-resultats .texte-section { color: var(--gris-clair); }
+
+  .grille-resultats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+
+  .carte-resultat {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--noir-doux);
+  }
+
+  .carte-resultat .photo-resultat {
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+  }
+
+  .carte-resultat img { width: 100%; height: 100%; object-fit: cover; }
+
+  .carte-resultat figcaption {
+    padding: 10px 12px 12px;
+    font-size: 12.5px;
+    color: var(--gris-clair);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* ===== Section sombre (salons) ===== */
+  .section-sombre {
+    background: var(--noir);
+    color: var(--blanc);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .barbe-filigrane {
+    position: absolute;
+    right: -40px;
+    bottom: -60px;
+    width: 380px;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  .grille-salon {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+    position: relative;
+  }
+
+  .grille-salon .texte-section { color: var(--gris-clair); }
+
+  .badge-partenaire {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .badge-partenaire img { height: 34px; width: auto; }
+  .badge-partenaire span {
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--or);
+    font-weight: 700;
+  }
+
+  .liste-avantages {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .liste-avantages li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 15px;
+    color: var(--gris-clair);
+  }
+
+  .puce {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--or), var(--cuivre));
+    color: var(--noir);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+
+  .carte-salon-demo {
+    background: var(--noir-doux);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 28px;
+    position: relative;
+  }
+
+  .carte-salon-demo .ligne-haut {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .tag-reservable {
+    background: rgba(201, 162, 75, 0.15);
+    color: var(--or);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .tag-affiche {
+    background: rgba(255,255,255,0.08);
+    color: var(--gris);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .ligne-salon {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 14px;
+  }
+  .ligne-salon:last-child { border-bottom: none; }
+  .ligne-salon .nom { font-weight: 600; }
+  .ligne-salon .meta { color: var(--gris); font-size: 12.5px; }
+
+  /* ===== CTA final ===== */
+  .cta-finale {
+    text-align: center;
+    background: linear-gradient(135deg, #171310, var(--noir));
+    color: var(--blanc);
+    padding: 72px 32px 88px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-finale .carotte-cta {
+    position: absolute;
+    height: 150px;
+    opacity: 0.85;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .cta-finale .carotte-cta.gauche { left: 6%; }
+  .cta-finale .carotte-cta.droite { right: 6%; }
+
+  .cta-finale h2 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 16px; position: relative; }
+  .cta-finale p { color: var(--gris-clair); max-width: 480px; margin: 0 auto 32px; position: relative; }
+  .cta-finale .bouton { position: relative; }
+
+  /* ===== Footer ===== */
+  footer {
+    border-top: 1px solid var(--gris-clair);
+    padding: 32px 24px;
+    font-size: 13px;
+    color: var(--gris);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-marque { display: flex; align-items: center; gap: 8px; }
+  .footer-marque img { height: 28px; width: auto; opacity: 0.85; }
+
+  footer a { color: var(--cuivre); text-decoration: underline; }
+  footer a:hover { color: var(--or); }
+
+  /* Ruban façon barber pole : rappel discret rouge/blanc/bleu, jamais en fond plein */
+  .ruban {
+    height: 8px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--pole-rouge) 0 16px,
+      var(--blanc) 16px 32px,
+      var(--pole-bleu) 32px 48px,
+      var(--blanc) 48px 64px
+    );
+  }
+
+  /* Séparateur de marque entre les blocs : le logo, centré, comme un titre */
+  .separateur-marque {
+    background: var(--noir);
+    padding: 26px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .separateur-marque img { height: 52px; width: auto; }
+
+  .separateur-marque span {
+    color: var(--blanc);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 23px;
+    letter-spacing: 0.02em;
+  }
+
+  .separateur-marque span em { font-style: normal; color: var(--or); }
+
+  @media (max-width: 1100px) {
+    .nav-liens { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .etapes { grid-template-columns: 1fr; }
+    .grille-hero { grid-template-columns: 1fr; }
+    .hero-visuel { order: -1; max-width: 340px; margin: 0 auto; }
+    .grille-salon { grid-template-columns: 1fr; }
+    .mosaique { grid-template-columns: repeat(2, 1fr); }
+    .mosaique .grande { grid-column: span 2; grid-row: span 2; }
+    .grille-resultats { grid-template-columns: repeat(3, 1fr); }
+    .pole-flottant { display: none; }
+    .barbe-filigrane { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    .logo-barre img { height: 42px; }
+    .logo-barre span { font-size: 17px; }
+    .barre-nav .bouton { padding: 10px 14px; font-size: 12.5px; }
+  }
+
+  @media (max-width: 560px) {
+    .grille-resultats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barre-nav">
+    <a class="logo-barre" href="#">
+      <img src="assets/logo-embleme.png" alt="" />
+      <span>The <em>Barbs</em></span>
+    </a>
+    <nav class="nav-liens">
+      <a href="index.html" class="actif">Accueil</a>
+      <a href="salons.html">Trouver un salon</a>
+      <a href="pour-les-barbus.html">Pour les barbus</a>
+      <a href="pour-les-barbiers.html">Pour les barbiers</a>
+    </nav>
+    <a class="bouton bouton-or" href="http://localhost:8081" target="_blank" rel="noopener">Essayer l'application</a>
+  </div>
+</header>
+
+<div class="ruban" aria-hidden="true"></div>
+
+<section class="hero">
+  <div class="conteneur grille-hero">
+    <div>
+      <span class="badge">Nouveau · Disponible en avant-première</span>
+      <h1>Trouvez votre barbier.<br><em>Réservez en quelques secondes.</em></h1>
+      <p class="sous-titre">
+        L'application de réservation pensée exclusivement pour les barbershops et la coiffure homme.
+        Localisez, comparez et réservez votre créneau, où que vous soyez.
+      </p>
+      <div class="hero-actions">
+        <a class="bouton bouton-or" href="http://localhost:8081" target="_blank" rel="noopener">Essayer l'application →</a>
+        <a class="bouton bouton-contour" href="#pour-les-salons">Vous gérez un salon ?</a>
+      </div>
+      <p class="hero-note">Version de démonstration — web (aperçu du développement en cours)</p>
+    </div>
+    <div class="hero-visuel">
+      <img class="pole-flottant" src="assets/icones/carotte.png" alt="" aria-hidden="true" />
+      <div class="cadre-photo-hero">
+        <img src="assets/photos/barbershop-3.jpg" alt="Barbier réalisant une coupe précise dans un salon lumineux" />
+        <div class="etiquette-hero">
+          <strong>Précision, à chaque coupe.</strong>
+          <span>Des barbiers passionnés, près de chez vous.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<section id="comment-ca-marche">
+  <div class="conteneur">
+    <div class="en-tete-section">
+      <span class="eyebrow">Comment ça marche</span>
+      <h2 class="titre-section">Trois étapes, un rendez-vous</h2>
+      <p class="texte-section">Une expérience pensée pour aller droit au but, sans compte compliqué ni appel téléphonique.</p>
+    </div>
+    <div class="etapes">
+      <div class="etape">
+        <span class="numero">01</span>
+        <div class="icone-etape"><img src="assets/icones/pin-emplacement.png" alt="" /></div>
+        <h3>Localisez</h3>
+        <p>La carte affiche les barbershops autour de vous, avec les salons partenaires mis en avant.</p>
+      </div>
+      <div class="etape">
+        <span class="numero">02</span>
+        <div class="icone-etape"><img src="assets/icones/ciseaux.png" alt="" /></div>
+        <h3>Comparez</h3>
+        <p>Prestations, tarifs, avis et horaires : toutes les infos utiles avant de choisir votre salon.</p>
+      </div>
+      <div class="etape">
+        <span class="numero">03</span>
+        <div class="icone-etape"><img src="assets/icones/fauteuil.png" alt="" /></div>
+        <h3>Réservez</h3>
+        <p>Choisissez votre prestation et votre créneau, confirmez — c'est réservé, gratuitement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<section class="section-galerie">
+  <div class="conteneur">
+    <div class="en-tete-section">
+      <span class="eyebrow">L'ambiance</span>
+      <h2 class="titre-section">Des salons qui ont du caractère</h2>
+      <p class="texte-section">Fauteuils vintage, fondus au cordeau, lumière chaude — l'esprit barbershop, partout où vous réservez.</p>
+    </div>
+    <div class="mosaique">
+      <figure class="grande"><img src="assets/photos/barbershop-2.jpg" alt="Rangée de fauteuils de barbier vintage" loading="lazy" /></figure>
+      <figure class="moyenne"><img src="assets/photos/barbershop-6.jpg" alt="Fauteuil de barbier sous néon" loading="lazy" /></figure>
+      <figure class="petite"><img src="assets/photos/barbershop-1.jpg" alt="Fauteuil de barbier rouge près d'une fenêtre" loading="lazy" /></figure>
+      <figure class="petite"><img src="assets/photos/barbershop-7.jpg" alt="Salon aux murs rouges et miroirs anciens" loading="lazy" /></figure>
+      <figure class="moyenne"><img src="assets/photos/barbershop-4.jpg" alt="Barbier au travail dans un salon jaune" loading="lazy" /></figure>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<section class="section-resultats">
+  <div class="conteneur">
+    <div class="en-tete-section">
+      <span class="eyebrow">Le résultat</span>
+      <h2 class="titre-section" style="color: var(--blanc);">Des coupes qui parlent d'elles-mêmes</h2>
+      <p class="texte-section">Fondus nets, barbes sculptées, finitions soignées — le niveau que vous pouvez attendre d'un salon The Barbs.</p>
+    </div>
+    <div class="grille-resultats">
+      <figure class="carte-resultat">
+        <div class="photo-resultat"><img src="assets/photos/resultat-3.jpg" alt="Fondu net avec barbe taillée" loading="lazy" /></div>
+        <figcaption>Fondu &amp; ligne nette</figcaption>
+      </figure>
+      <figure class="carte-resultat">
+        <div class="photo-resultat"><img src="assets/photos/resultat-5.jpg" alt="Dégradé progressif avec barbe pleine" loading="lazy" /></div>
+        <figcaption>Dégradé progressif</figcaption>
+      </figure>
+      <figure class="carte-resultat">
+        <div class="photo-resultat"><img src="assets/photos/resultat-4.jpg" alt="Coiffure texturée et barbe sculptée" loading="lazy" /></div>
+        <figcaption>Barbe sculptée</figcaption>
+      </figure>
+      <figure class="carte-resultat">
+        <div class="photo-resultat"><img src="assets/photos/resultat-2.jpg" alt="Dessin rasé sur les côtés" loading="lazy" /></div>
+        <figcaption>Motif taillé au rasoir</figcaption>
+      </figure>
+      <figure class="carte-resultat">
+        <div class="photo-resultat"><img src="assets/photos/resultat-1.jpg" alt="Coupe courte et barbe pleine soignée" loading="lazy" /></div>
+        <figcaption>Barbe pleine soignée</figcaption>
+      </figure>
+      <figure class="carte-resultat">
+        <div class="photo-resultat"><img src="assets/photos/resultat-6.jpg" alt="Coupe et barbe courte au naturel" loading="lazy" /></div>
+        <figcaption>Style au quotidien</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<section id="pour-les-salons" class="section-sombre">
+  <img class="barbe-filigrane" src="assets/icones/barbe.png" alt="" aria-hidden="true" />
+  <div class="conteneur">
+    <div class="grille-salon">
+      <div>
+        <div class="badge-partenaire">
+          <img src="assets/icones/pin-partenaire.png" alt="" />
+          <span>Salon partenaire</span>
+        </div>
+        <h2 class="titre-section" style="color: var(--blanc);">Remplissez votre agenda, pas votre boîte vocale</h2>
+        <p class="texte-section">
+          Votre salon est listé gratuitement sur la carte. Passez « réservable » pour ouvrir votre agenda
+          en ligne et recevoir des rendez-vous directement dans l'app.
+        </p>
+        <ul class="liste-avantages">
+          <li><span class="puce">✓</span> Fiche salon gratuite, visible dès le lancement</li>
+          <li><span class="puce">✓</span> Agenda et disponibilités gérés simplement depuis l'app</li>
+          <li><span class="puce">✓</span> Rappels automatiques envoyés à vos clients, moins de no-shows</li>
+          <li><span class="puce">✓</span> Commission uniquement sur les réservations effectives</li>
+        </ul>
+        <a class="bouton bouton-or" href="http://localhost:8081" target="_blank" rel="noopener">Inscrire mon salon</a>
+      </div>
+      <div class="carte-salon-demo">
+        <div class="ligne-haut">
+          <strong>Salons à proximité</strong>
+          <span class="tag-reservable">Réservable</span>
+        </div>
+        <div class="ligne-salon">
+          <div>
+            <div class="nom">Le Rasoir d'Or</div>
+            <div class="meta">0,8 km · ★ 4.9 (112 avis)</div>
+          </div>
+          <span class="tag-reservable">Réservable</span>
+        </div>
+        <div class="ligne-salon">
+          <div>
+            <div class="nom">Barbier de la Gare</div>
+            <div class="meta">1,2 km · ★ 4.7 (64 avis)</div>
+          </div>
+          <span class="tag-reservable">Réservable</span>
+        </div>
+        <div class="ligne-salon">
+          <div>
+            <div class="nom">Chez Momo Coiffure</div>
+            <div class="meta">1,5 km · non partenaire</div>
+          </div>
+          <span class="tag-affiche">Affiché</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ruban" aria-hidden="true"></div>
+<div class="separateur-marque">
+  <img src="assets/logo-embleme.png" alt="" />
+  <span>The <em>Barbs</em></span>
+</div>
+<div class="ruban" aria-hidden="true"></div>
+
+<div class="cta-finale">
+  <img class="carotte-cta gauche" src="assets/icones/carotte.png" alt="" aria-hidden="true" />
+  <img class="carotte-cta droite" src="assets/icones/carotte.png" alt="" aria-hidden="true" />
+  <h2>Prêt à essayer ?</h2>
+  <p>Découvrez la version de démonstration de l'application, directement dans votre navigateur.</p>
+  <a class="bouton bouton-or" href="http://localhost:8081" target="_blank" rel="noopener">Essayer l'application →</a>
+</div>
+
+<footer>
+  <div class="footer-marque">
+    <img src="assets/logo-embleme.png" alt="" />
+    <span>© 2026 The Barbs. Projet en développement.</span>
+  </div>
+  <span class="liens-legaux"><a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></span>
+  <span>Cartographie © contributeurs OpenStreetMap</span>
+</footer>
+
+</body>
+</html>

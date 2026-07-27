@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Politique de confidentialité — The Barbs</title>
+<meta name="description" content="Comment The Barbs collecte, utilise et protège vos données personnelles." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .entete-legale { background: var(--noir); color: var(--blanc); padding: 56px 24px 40px; text-align: center; }
+  .entete-legale h1 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 10px; }
+  .entete-legale p { color: var(--gris-clair); font-size: 14px; margin: 0; }
+
+  .contenu-legal { max-width: 760px; margin: 0 auto; padding: 56px 24px 88px; }
+  .contenu-legal h2 { font-size: 20px; margin: 40px 0 14px; }
+  .contenu-legal h2:first-child { margin-top: 0; }
+  .contenu-legal p, .contenu-legal li { font-size: 15px; color: #3a3a3a; line-height: 1.7; }
+  .contenu-legal ul { padding-left: 20px; margin: 10px 0; }
+  .contenu-legal li { margin-bottom: 6px; }
+  .contenu-legal strong { color: var(--noir); }
+  .a-completer {
+    background: rgba(184, 115, 51, 0.1);
+    border: 1px dashed var(--cuivre);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    color: var(--cuivre);
+    margin: 16px 0;
+  }
+  .tableau-donnees { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  .tableau-donnees th, .tableau-donnees td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--gris-clair); }
+  .tableau-donnees th { color: var(--cuivre); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barre-nav">
+    <a class="logo-barre" href="index.html">
+      <img src="assets/logo-embleme.png" alt="" />
+      <span>The <em>Barbs</em></span>
+    </a>
+    <nav class="nav-liens">
+      <a href="index.html">Accueil</a>
+      <a href="salons.html">Trouver un salon</a>
+      <a href="pour-les-barbus.html">Pour les barbus</a>
+      <a href="pour-les-barbiers.html">Pour les barbiers</a>
+    </nav>
+    <a class="bouton bouton-or" href="index.html">Retour au site</a>
+  </div>
+</header>
+
+<div class="ruban" aria-hidden="true"></div>
+
+<div class="entete-legale">
+  <h1>Politique de confidentialité</h1>
+  <p>Dernière mise à jour : 26 juillet 2026 — Version de développement</p>
+</div>
+
+<div class="contenu-legal">
+  <div class="a-completer">
+    Document en version de développement : les mentions d'identité du responsable de traitement et de contact sont
+    des exemples à compléter avant toute mise en ligne publique.
+  </div>
+
+  <h2>1. Responsable du traitement</h2>
+  <p>
+    Les données personnelles collectées par The Barbs sont traitées par <strong>[Raison sociale à compléter]</strong>,
+    <strong>[adresse à compléter]</strong>, contact : <strong>[e-mail à compléter]</strong>.
+  </p>
+
+  <h2>2. Données collectées</h2>
+  <table class="tableau-donnees">
+    <tr><th>Donnée</th><th>Finalité</th></tr>
+    <tr><td>Nom, prénom, e-mail, téléphone</td><td>Création de compte, contact, gestion des réservations</td></tr>
+    <tr><td>Mot de passe</td><td>Authentification (haché, jamais stocké en clair — géré par Supabase Auth)</td></tr>
+    <tr><td>Position géographique</td><td>Affichage des salons à proximité (avec votre accord, via la permission de l'appareil)</td></tr>
+    <tr><td>Historique de réservations</td><td>Suivi des rendez-vous, calcul de la fidélité, statistiques du salon concerné</td></tr>
+    <tr><td>Avis et notes</td><td>Affichage public sur la fiche du salon noté</td></tr>
+    <tr><td>Jeton de notification</td><td>Envoi de rappels et de notifications liées à vos réservations</td></tr>
+    <tr><td>Informations du salon (côté gérant)</td><td>Affichage de la fiche salon publique</td></tr>
+  </table>
+
+  <h2>3. Base légale des traitements</h2>
+  <p>
+    Les traitements reposent sur l'exécution du contrat (fonctionnement du compte et des réservations), sur votre
+    consentement (géolocalisation, notifications — révocable à tout moment dans les réglages de votre appareil), et
+    sur l'intérêt légitime de The Barbs à assurer la sécurité et l'amélioration du Service.
+  </p>
+
+  <h2>4. Destinataires des données</h2>
+  <p>
+    Les informations nécessaires à une réservation (nom, créneau, prestation) sont partagées avec le salon concerné,
+    uniquement pour les réservations qui le concernent. Aucune donnée n'est vendue à des tiers. Les données sont
+    hébergées par <strong>Supabase</strong> (infrastructure cloud), qui agit en tant que sous-traitant technique.
+  </p>
+
+  <h2>5. Durée de conservation</h2>
+  <p>
+    Les données de compte sont conservées tant que le compte est actif. En cas de suppression de compte, les
+    données personnelles sont supprimées ou anonymisées dans un délai raisonnable, sauf obligation légale de
+    conservation plus longue (ex. données comptables liées aux commissions perçues sur les salons).
+  </p>
+
+  <h2>6. Sécurité</h2>
+  <p>
+    L'accès aux données est protégé par des règles de sécurité au niveau de chaque ligne de la base de données
+    (Row Level Security) : un utilisateur ne peut techniquement accéder qu'à ses propres données ou à celles que
+    les présentes règles autorisent explicitement (ex. un salon voit les réservations qui le concernent, pas celles
+    des autres salons).
+  </p>
+
+  <h2>7. Vos droits</h2>
+  <p>
+    Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de
+    rectification, d'effacement, de limitation, d'opposition et de portabilité sur vos données personnelles. Vous
+    pouvez exercer ces droits directement depuis l'application (modification du profil, suppression de compte) ou en
+    nous contactant à <strong>[e-mail à compléter]</strong>. Vous disposez également du droit d'introduire une
+    réclamation auprès de la CNIL (www.cnil.fr).
+  </p>
+
+  <h2>8. Cookies et traceurs</h2>
+  <p>
+    Le site vitrine The Barbs n'utilise, à ce jour, aucun cookie de mesure d'audience ni traceur publicitaire.
+    Cette politique sera mise à jour si un outil de mesure d'audience venait à être ajouté.
+  </p>
+
+  <h2>9. Transferts hors Union Européenne</h2>
+  <p>
+    Selon la configuration de l'hébergeur Supabase choisie pour le projet, les données peuvent être hébergées dans
+    ou hors de l'Union Européenne. Le cas échéant, ces transferts s'appuient sur les garanties prévues par le RGPD
+    (clauses contractuelles types).
+  </p>
+
+  <h2>10. Contact</h2>
+  <p>
+    Pour toute question relative à cette politique de confidentialité : <strong>[e-mail de contact à compléter]</strong>.
+  </p>
+</div>
+
+<footer>
+  <div class="footer-marque">
+    <img src="assets/logo-embleme.png" alt="" />
+    <span>© 2026 The Barbs. Projet en développement.</span>
+  </div>
+  <span class="liens-legaux"><a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></span>
+  <span>Cartographie © contributeurs OpenStreetMap</span>
+</footer>
+
+</body>
+</html>

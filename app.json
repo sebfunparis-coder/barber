@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "The Barbs",
+    "slug": "barbershop-app",
+    "scheme": "barbershop",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.thebarbs.app"
+    },
+    "android": {
+      "package": "com.thebarbs.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-splash-screen",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "The Barbs utilise ta position pour trouver les barbershops près de chez toi."
+        }
+      ],
+      "@maplibre/maplibre-react-native",
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The Barbs a besoin d'accéder à tes photos pour ajouter un logo ou des photos à ta fiche salon."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "b8c90d76-d56f-4d35-b297-e2ca8686ed57"
+      }
+    },
+    "owner": "sebfunparis"
+  }
+}
