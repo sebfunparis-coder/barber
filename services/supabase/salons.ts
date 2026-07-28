@@ -11,6 +11,28 @@ export async function rechercherSalonsProches(
   return data ?? [];
 }
 
+/**
+ * Contrairement à `rechercherSalonsProches`, ne tronque pas à 60 résultats
+ * (migration 0012) : `recherche.tsx` filtrait sinon un nom déjà tronqué par la
+ * distance, ce qui cachait des salons existants en zone dense (audit T11).
+ * Même rayon géographique, juste sans la limite pensée pour l'affichage carte.
+ */
+export async function rechercherSalonsParNom(
+  lat: number,
+  lng: number,
+  nomRecherche: string,
+  rayonKm: number
+): Promise<SalonProche[]> {
+  const { data, error } = await supabase.rpc('salons_recherche_nom', {
+    lat,
+    lng,
+    nom_recherche: nomRecherche,
+    rayon_km: rayonKm,
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function obtenirSalon(id: string): Promise<Salon | null> {
   const { data, error } = await supabase.from('salons').select('*').eq('id', id).maybeSingle();
   if (error) throw error;

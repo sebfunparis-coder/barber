@@ -12,10 +12,25 @@ import {
 } from '../../../services/supabase/disponibilites';
 import { obtenirSalonDuProprietaire } from '../../../services/supabase/salons';
 import type { Blocage, Disponibilite } from '../../../types/database.types';
+import { messageErreur } from '../../../utils/erreurs';
 
 const NOMS_JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const HORAIRES_PAR_DEFAUT = { debut: '09:00', fin: '19:00' };
 const FORMAT_HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const FORMAT_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Le moteur JS de l'app (Hermes) est plus permissif que Node avec un ISO
+// malformé : `new Date('2026-13-45T00:00:00')` n'y renvoie pas Invalid Date,
+// il "roule" silencieusement vers une autre date réelle. On valide donc les
+// composants nous-mêmes via le constructeur numérique (année, mois, jour),
+// dont le comportement de rollover est standard et prévisible sur tous les
+// moteurs JS : si les composants ne correspondent plus après reconstruction,
+// la date d'origine n'existait pas.
+function estDateCalendaireValide(iso: string): boolean {
+  const [annee, mois, jour] = iso.split('-').map(Number);
+  const date = new Date(annee, mois - 1, jour);
+  return date.getFullYear() === annee && date.getMonth() === mois - 1 && date.getDate() === jour;
+}
 
 type JourAgenda = { ouvert: boolean; heureDebut: string; heureFin: string };
 
@@ -30,6 +45,8 @@ export default function Agenda() {
   const [formulaireBlocageOuvert, setFormulaireBlocageOuvert] = useState(false);
   const [dateBlocage, setDateBlocage] = useState('');
   const [motifBlocage, setMotifBlocage] = useState('');
+  const [erreurAgenda, setErreurAgenda] = useState<string | null>(null);
+  const [erreurBlocage, setErreurBlocage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!profile) return;
@@ -60,9 +77,18 @@ export default function Agenda() {
 
   const basculerJour = async (index: number) => {
     if (!salonId) return;
-    const nouveauJour = { ...jours[index], ouvert: !jours[index].ouvert };
+    const jourPrecedent = jours[index];
+    const nouveauJour = { ...jourPrecedent, ouvert: !jourPrecedent.ouvert };
     setJours((precedent) => precedent.map((j, i) => (i === index ? nouveauJour : j)));
-    await definirJourAgenda(salonId, index, nouveauJour.ouvert, nouveauJour.heureDebut, nouveauJour.heureFin);
+    setErreurAgenda(null);
+    try {
+      await definirJourAgenda(salonId, index, nouveauJour.ouvert, nouveauJour.heureDebut, nouveauJour.heureFin);
+    } catch (e) {
+      // On restaure l'état précédent : mieux vaut un switch qui "rebondit"
+      // qu'un jour affiché ouvert alors qu'il n'a plus aucune règle en base.
+      setJours((precedent) => precedent.map((j, i) => (i === index ? jourPrecedent : j)));
+      setErreurAgenda(messageErreur(e, "Échec de l'enregistrement de ce jour."));
+    }
   };
 
   const modifierHeure = (index: number, champ: 'heureDebut' | 'heureFin', valeur: string) => {
@@ -76,27 +102,57 @@ export default function Agenda() {
     if (!salonId) return;
     const jour = jours[index];
     if (!jour.ouvert || !FORMAT_HEURE.test(jour.heureDebut) || !FORMAT_HEURE.test(jour.heureFin)) return;
-    await definirJourAgenda(salonId, index, true, jour.heureDebut, jour.heureFin);
+    setErreurAgenda(null);
+    if (jour.heureFin <= jour.heureDebut) {
+      setErreurAgenda("L'heure de fin doit être après l'heure de début — ce jour n'a pas été enregistré.");
+      return;
+    }
+    try {
+      await definirJourAgenda(salonId, index, true, jour.heureDebut, jour.heureFin);
+    } catch (e) {
+      setErreurAgenda(messageErreur(e, "Échec de l'enregistrement de cet horaire."));
+    }
   };
 
   const ajouterUnBlocage = async () => {
     if (!salonId || !dateBlocage) return;
+    setErreurBlocage(null);
+
+    if (!FORMAT_DATE.test(dateBlocage)) {
+      setErreurBlocage('Format de date invalide — utilise AAAA-MM-JJ (ex. 2026-08-15).');
+      return;
+    }
+    if (!estDateCalendaireValide(dateBlocage)) {
+      setErreurBlocage("Cette date n'existe pas — vérifie le jour et le mois.");
+      return;
+    }
     const debut = new Date(`${dateBlocage}T00:00:00`);
     const fin = new Date(`${dateBlocage}T23:59:59`);
-    const blocage = await ajouterBlocage(salonId, {
-      debut: debut.toISOString(),
-      fin: fin.toISOString(),
-      motif: motifBlocage || null,
-    });
-    setBlocages((precedent) => [...precedent, blocage]);
-    setDateBlocage('');
-    setMotifBlocage('');
-    setFormulaireBlocageOuvert(false);
+
+    try {
+      const blocage = await ajouterBlocage(salonId, {
+        debut: debut.toISOString(),
+        fin: fin.toISOString(),
+        motif: motifBlocage || null,
+      });
+      setBlocages((precedent) => [...precedent, blocage]);
+      setDateBlocage('');
+      setMotifBlocage('');
+      setFormulaireBlocageOuvert(false);
+    } catch (e) {
+      setErreurBlocage(messageErreur(e, "Échec de l'ajout du blocage."));
+    }
   };
 
   const retirerBlocage = async (id: string) => {
-    await supprimerBlocage(id);
-    setBlocages((precedent) => precedent.filter((b) => b.id !== id));
+    const precedent = blocages;
+    setBlocages((liste) => liste.filter((b) => b.id !== id));
+    try {
+      await supprimerBlocage(id);
+    } catch (e) {
+      setBlocages(precedent);
+      setErreurBlocage(messageErreur(e, 'Échec de la suppression du blocage.'));
+    }
   };
 
   if (chargement) {
@@ -119,6 +175,8 @@ export default function Agenda() {
     <ScrollView style={styles.page} contentContainerStyle={styles.contenu}>
       <Text style={styles.titre}>Agenda</Text>
       <Text style={styles.sousTitre}>Règles d'ouverture récurrentes — les créneaux réservables en découlent réellement</Text>
+
+      {erreurAgenda ? <Text style={styles.messageErreur}>{erreurAgenda}</Text> : null}
 
       <View style={styles.liste}>
         {NOMS_JOURS.map((nom, index) => (
@@ -186,6 +244,7 @@ export default function Agenda() {
             value={motifBlocage}
             onChangeText={setMotifBlocage}
           />
+          {erreurBlocage ? <Text style={styles.messageErreur}>{erreurBlocage}</Text> : null}
           <Pressable style={styles.boutonValider} onPress={ajouterUnBlocage}>
             <Text style={styles.texteBoutonValider}>Bloquer cette journée</Text>
           </Pressable>
@@ -289,4 +348,5 @@ const styles = StyleSheet.create({
   motifBlocage: { fontSize: 12.5, color: couleurs.texteMuteSurEncre, marginTop: 2 },
   lienSupprimer: { fontSize: 12.5, color: '#e28a7d', fontWeight: '600' },
   texteVide: { color: couleurs.texteMuteSurEncre, textAlign: 'center' },
+  messageErreur: { color: '#e28a7d', fontSize: 12.5, marginBottom: espacements.m },
 });

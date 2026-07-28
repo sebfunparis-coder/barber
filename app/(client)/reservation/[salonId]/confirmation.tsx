@@ -9,6 +9,22 @@ import { planifierRappelRdv } from '../../../../services/notifications';
 import { creerReservation } from '../../../../services/supabase/reservations';
 import { obtenirSalon } from '../../../../services/supabase/salons';
 import type { Salon } from '../../../../types/database.types';
+import { messageErreur } from '../../../../utils/erreurs';
+
+// Traduit les erreurs techniques les plus probables à ce stade en messages
+// compréhensibles — en particulier le conflit de créneau : la contrainte
+// d'exclusion PostgreSQL (reservations_pas_de_chevauchement, migration 0007)
+// peut être déclenchée si un autre client a réservé le même créneau entre le
+// moment où celui-ci a été choisi et la confirmation.
+function traduireErreur(message: string): string {
+  if (message.includes('reservations_pas_de_chevauchement') || message.includes('exclusion constraint')) {
+    return 'Ce créneau vient malheureusement d\'être pris par quelqu\'un d\'autre. Merci de choisir un autre horaire.';
+  }
+  if (message.includes('reservations_insert_client') || message.includes('row-level security')) {
+    return 'Ce salon ne semble plus disponible à la réservation. Merci de réessayer depuis la liste des salons.';
+  }
+  return message;
+}
 
 export default function Confirmation() {
   const { session } = useAuth();
@@ -65,7 +81,7 @@ export default function Confirmation() {
 
       setConfirme(true);
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : 'Échec de la réservation.');
+      setErreur(traduireErreur(messageErreur(e, 'Échec de la réservation.')));
     } finally {
       setEnregistrement(false);
     }

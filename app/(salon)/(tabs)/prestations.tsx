@@ -1,17 +1,19 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { couleurs, espacements, rayons, typographie } from '../../../constants/theme';
 import { useAuth } from '../../../hooks/useAuth';
 import {
   ajouterPrestation,
-  listerPrestationsDuSalon,
+  listerPrestationsDuSalonPourGerant,
   modifierPrestation,
+  reactiverPrestation,
   supprimerPrestation,
 } from '../../../services/supabase/prestations';
 import { obtenirSalonDuProprietaire } from '../../../services/supabase/salons';
 import type { Prestation } from '../../../types/database.types';
+import { messageErreur } from '../../../utils/erreurs';
 
 export default function Prestations() {
   const { profile } = useAuth();
@@ -28,13 +30,14 @@ export default function Prestations() {
   const [dureeEdition, setDureeEdition] = useState('');
   const [prixEdition, setPrixEdition] = useState('');
   const [enregistrementEdition, setEnregistrementEdition] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
     if (!profile) return;
     obtenirSalonDuProprietaire(profile.id)
       .then((salon) => {
         setSalonId(salon?.id ?? null);
-        if (salon) return listerPrestationsDuSalon(salon.id).then(setPrestations);
+        if (salon) return listerPrestationsDuSalonPourGerant(salon.id).then(setPrestations);
       })
       .finally(() => setChargement(false));
   }, [profile]);
@@ -42,6 +45,7 @@ export default function Prestations() {
   const ajouter = async () => {
     if (!salonId || !nom || !duree || !prix) return;
     setEnregistrement(true);
+    setErreur(null);
     try {
       const prestation = await ajouterPrestation(salonId, {
         nom,
@@ -53,6 +57,8 @@ export default function Prestations() {
       setDuree('');
       setPrix('');
       setFormulaireOuvert(false);
+    } catch (e) {
+      setErreur(messageErreur(e, "Échec de l'ajout de la prestation."));
     } finally {
       setEnregistrement(false);
     }
@@ -69,6 +75,7 @@ export default function Prestations() {
   const enregistrerEdition = async () => {
     if (!editionId || !nomEdition || !dureeEdition || !prixEdition) return;
     setEnregistrementEdition(true);
+    setErreur(null);
     try {
       const prestation = await modifierPrestation(editionId, {
         nom: nomEdition,
@@ -77,14 +84,47 @@ export default function Prestations() {
       });
       setPrestations((precedent) => precedent.map((p) => (p.id === editionId ? prestation : p)));
       setEditionId(null);
+    } catch (e) {
+      setErreur(messageErreur(e, "Échec de la modification de la prestation."));
     } finally {
       setEnregistrementEdition(false);
     }
   };
 
+  const confirmerSuppression = (prestation: Prestation) => {
+    Alert.alert(
+      'Supprimer cette prestation ?',
+      `"${prestation.nom}" ne sera plus proposée à la réservation.`,
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Supprimer', style: 'destructive', onPress: () => retirerPrestation(prestation.id) },
+      ]
+    );
+  };
+
   const retirerPrestation = async (id: string) => {
-    setPrestations((precedent) => precedent.filter((p) => p.id !== id));
-    await supprimerPrestation(id);
+    const precedent = prestations;
+    setPrestations((liste) => liste.map((p) => (p.id === id ? { ...p, actif: false } : p)));
+    setErreur(null);
+    try {
+      await supprimerPrestation(id);
+    } catch (e) {
+      setPrestations(precedent);
+      setErreur(messageErreur(e, 'Échec de la suppression de la prestation.'));
+    }
+  };
+
+  const reactiver = async (id: string) => {
+    const precedent = prestations;
+    setPrestations((liste) => liste.map((p) => (p.id === id ? { ...p, actif: true } : p)));
+    setErreur(null);
+    try {
+      const prestation = await reactiverPrestation(id);
+      setPrestations((liste) => liste.map((p) => (p.id === id ? prestation : p)));
+    } catch (e) {
+      setPrestations(precedent);
+      setErreur(messageErreur(e, 'Échec de la réactivation de la prestation.'));
+    }
   };
 
   if (chargement) {
@@ -114,6 +154,8 @@ export default function Prestations() {
           <Text style={styles.texteBoutonAjouter}>{formulaireOuvert ? 'Annuler' : '+ Ajouter'}</Text>
         </Pressable>
       </View>
+
+      {erreur ? <Text style={styles.messageErreur}>{erreur}</Text> : null}
 
       <ScrollView contentContainerStyle={styles.liste}>
         {formulaireOuvert ? (
@@ -198,20 +240,30 @@ export default function Prestations() {
                 </View>
               </View>
             ) : (
-              <View key={prestation.id} style={styles.carte}>
+              <View key={prestation.id} style={[styles.carte, !prestation.actif && styles.carteDesactivee]}>
                 <View style={styles.infosCarte}>
                   <Text style={styles.nom}>{prestation.nom}</Text>
-                  <Text style={styles.meta}>{prestation.duree_minutes} min</Text>
+                  <Text style={styles.meta}>
+                    {prestation.duree_minutes} min{!prestation.actif ? ' · Désactivée' : ''}
+                  </Text>
                 </View>
                 <View style={styles.actionsCarte}>
                   <Text style={styles.prix}>{prestation.prix} €</Text>
                   <View style={styles.liensCarte}>
-                    <Pressable onPress={() => ouvrirEdition(prestation)}>
-                      <Text style={styles.lienModifier}>Modifier</Text>
-                    </Pressable>
-                    <Pressable onPress={() => retirerPrestation(prestation.id)}>
-                      <Text style={styles.lienSupprimer}>Supprimer</Text>
-                    </Pressable>
+                    {prestation.actif ? (
+                      <>
+                        <Pressable onPress={() => ouvrirEdition(prestation)}>
+                          <Text style={styles.lienModifier}>Modifier</Text>
+                        </Pressable>
+                        <Pressable onPress={() => confirmerSuppression(prestation)}>
+                          <Text style={styles.lienSupprimer}>Supprimer</Text>
+                        </Pressable>
+                      </>
+                    ) : (
+                      <Pressable onPress={() => reactiver(prestation.id)}>
+                        <Text style={styles.lienModifier}>Réactiver</Text>
+                      </Pressable>
+                    )}
                   </View>
                 </View>
               </View>
@@ -280,6 +332,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: couleurs.ligneEncre,
   },
+  carteDesactivee: { opacity: 0.55 },
   infosCarte: { flexShrink: 1 },
   actionsCarte: { alignItems: 'flex-end', gap: 6 },
   liensCarte: { flexDirection: 'row', gap: espacements.m },
@@ -289,4 +342,5 @@ const styles = StyleSheet.create({
   lienModifier: { fontSize: 12.5, color: couleurs.or, fontWeight: '600' },
   lienSupprimer: { fontSize: 12.5, color: '#e28a7d', fontWeight: '600' },
   texteVide: { color: couleurs.texteMuteSurEncre, textAlign: 'center' },
+  messageErreur: { color: '#e28a7d', fontSize: 12.5, textAlign: 'center', paddingHorizontal: espacements.l, marginBottom: espacements.s },
 });

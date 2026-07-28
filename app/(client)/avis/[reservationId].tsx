@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { couleurs, espacements, rayons, typographie } from '../../../constants/theme';
 import { useAuth } from '../../../hooks/useAuth';
 import { creerAvis } from '../../../services/supabase/avis';
+import { messageErreur } from '../../../utils/erreurs';
 
 const ETOILES = [1, 2, 3, 4, 5];
 
@@ -34,7 +35,7 @@ export default function LaisserUnAvis() {
       });
       router.back();
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : "Échec de l'envoi de l'avis.");
+      setErreur(messageErreur(e, "Échec de l'envoi de l'avis."));
     } finally {
       setEnregistrement(false);
     }

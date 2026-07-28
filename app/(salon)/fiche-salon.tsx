@@ -19,6 +19,8 @@ import {
   supprimerPhotoSalon,
 } from '../../services/supabase/storage';
 import type { PhotoSalon, Salon } from '../../types/database.types';
+import { messageErreur } from '../../utils/erreurs';
+import { photoPlaceholder } from '../../utils/photoPlaceholder';
 
 export default function FicheSalonGerant() {
   const { profile } = useAuth();
@@ -29,7 +31,7 @@ export default function FicheSalonGerant() {
   const [horaires, setHoraires] = useState('');
   const [chargement, setChargement] = useState(true);
   const [enregistrement, setEnregistrement] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ texte: string; type: 'succes' | 'erreur' } | null>(null);
   const [changementAbonnement, setChangementAbonnement] = useState(false);
   const [photos, setPhotos] = useState<PhotoSalon[]>([]);
   const [uploadLogoEnCours, setUploadLogoEnCours] = useState(false);
@@ -60,7 +62,7 @@ export default function FicheSalonGerant() {
       const url = await mettreAJourLogoSalon(salon.id, uri);
       setSalon({ ...salon, logo_url: url });
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Échec de l'envoi du logo.");
+      setMessage({ texte: messageErreur(e, "Échec de l'envoi du logo."), type: 'erreur' });
     } finally {
       setUploadLogoEnCours(false);
     }
@@ -75,7 +77,7 @@ export default function FicheSalonGerant() {
       const photo = await ajouterPhotoSalon(salon.id, uri);
       setPhotos((precedent) => [photo, ...precedent]);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Échec de l'envoi de la photo.");
+      setMessage({ texte: messageErreur(e, "Échec de l'envoi de la photo."), type: 'erreur' });
     } finally {
       setUploadPhotoEnCours(false);
     }
@@ -86,7 +88,7 @@ export default function FicheSalonGerant() {
     try {
       await supprimerPhotoSalon(photo);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Échec de la suppression.');
+      setMessage({ texte: messageErreur(e, 'Échec de la suppression.'), type: 'erreur' });
     }
   };
 
@@ -111,9 +113,9 @@ export default function FicheSalonGerant() {
         ...(location ? { location } : {}),
       });
       setSalon(salonEnregistre);
-      setMessage('Fiche enregistrée.');
+      setMessage({ texte: 'Fiche enregistrée.', type: 'succes' });
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Échec de l'enregistrement.");
+      setMessage({ texte: messageErreur(e, "Échec de l'enregistrement."), type: 'erreur' });
     } finally {
       setEnregistrement(false);
     }
@@ -122,10 +124,13 @@ export default function FicheSalonGerant() {
   const basculerAbonnement = async () => {
     if (!salon) return;
     setChangementAbonnement(true);
+    setMessage(null);
     try {
       const salonMisAJour =
         salon.statut === 'reservable' ? await resilierAbonnement(salon.id) : await activerAbonnement(salon.id);
       setSalon(salonMisAJour);
+    } catch (e) {
+      setMessage({ texte: messageErreur(e, "Échec de la mise à jour de l'abonnement."), type: 'erreur' });
     } finally {
       setChangementAbonnement(false);
     }
@@ -146,6 +151,8 @@ export default function FicheSalonGerant() {
           <ActivityIndicator color={couleurs.or} />
         ) : salon?.logo_url ? (
           <Image source={{ uri: salon.logo_url }} style={styles.imageLogo} />
+        ) : salon ? (
+          <Image source={photoPlaceholder(salon.id)} style={styles.imageLogo} />
         ) : (
           <Text style={styles.initiale}>{(nom || 'S').charAt(0).toUpperCase()}</Text>
         )}
@@ -251,7 +258,9 @@ export default function FicheSalonGerant() {
         </>
       ) : null}
 
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+      {message ? (
+        <Text style={[styles.message, message.type === 'erreur' && styles.messageErreur]}>{message.texte}</Text>
+      ) : null}
 
       <Pressable style={styles.bouton} onPress={enregistrer} disabled={enregistrement}>
         {enregistrement ? (
@@ -350,6 +359,7 @@ const styles = StyleSheet.create({
   },
   texteSupprimerPhoto: { fontSize: 11, color: couleurs.texteSurEncre, fontWeight: '700' },
   message: { fontSize: 13, color: couleurs.or, marginTop: espacements.m, textAlign: 'center' },
+  messageErreur: { color: '#e28a7d' },
   bouton: {
     backgroundColor: couleurs.or,
     borderRadius: rayons.moyen,

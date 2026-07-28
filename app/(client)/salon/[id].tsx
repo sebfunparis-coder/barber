@@ -9,6 +9,7 @@ import { listerPrestationsDuSalon } from '../../../services/supabase/prestations
 import { obtenirSalon } from '../../../services/supabase/salons';
 import { listerPhotosSalon } from '../../../services/supabase/storage';
 import type { Avis, PhotoSalon, Prestation, Salon } from '../../../types/database.types';
+import { photoPlaceholder } from '../../../utils/photoPlaceholder';
 
 export default function FicheSalon() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -50,11 +51,7 @@ export default function FicheSalon() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.contenu}>
       <View style={styles.vignette}>
-        {salon.logo_url ? (
-          <Image source={{ uri: salon.logo_url }} style={styles.imageLogo} />
-        ) : (
-          <Text style={styles.initiale}>{salon.nom.charAt(0).toUpperCase()}</Text>
-        )}
+        <Image source={salon.logo_url ? { uri: salon.logo_url } : photoPlaceholder(salon.id)} style={styles.imageLogo} />
       </View>
 
       <View style={styles.enteteLigne}>
@@ -154,7 +151,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   imageLogo: { width: '100%', height: '100%' },
-  initiale: { fontFamily: typographie.serif, fontSize: 34, color: couleurs.or, fontWeight: '700' },
   galerie: { marginTop: espacements.m },
   imageGalerie: {
     width: 140,

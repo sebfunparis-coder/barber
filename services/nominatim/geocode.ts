@@ -1,7 +1,8 @@
 // Géocodage via Nominatim (OpenStreetMap) : limité à 1 requête/seconde par
-// leur politique d'usage. Ce module n'est appelé qu'une seule fois par
-// exécution du script d'import (une ville = une requête), donc aucun
-// throttling n'est nécessaire ici — ne pas appeler ceci en boucle.
+// leur politique d'usage. Appelé depuis le script d'import (une ville = une
+// requête) et depuis la fiche salon à chaque modification d'adresse par un
+// gérant — dans les deux cas des appels isolés, pas de boucle, donc aucun
+// throttling n'est nécessaire ici. Ne pas appeler ceci en boucle.
 
 const USER_AGENT = 'TheBarbsApp-Import/1.0 (usage local, projet non commercial)';
 

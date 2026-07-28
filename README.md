@@ -69,17 +69,26 @@ La carte utilise `@maplibre/maplibre-react-native`, qui contient du code natif. 
 
 ## Base de données (Phase 2)
 
-Les migrations SQL se trouvent dans [`supabase/migrations/`](./supabase/migrations/), numérotées de `0001` à `0010`. Comme le projet n'est pas encore relié au CLI Supabase, applique-les **manuellement et dans l'ordre** :
+Les migrations SQL se trouvent dans [`supabase/migrations/`](./supabase/migrations/), numérotées de `0001` à `0026`. Comme le projet n'est pas encore relié au CLI Supabase, applique-les **manuellement et dans l'ordre** :
 
 1. Ouvre ton projet sur [supabase.com](https://supabase.com/dashboard), va dans **SQL Editor**.
-2. Pour chaque fichier de `0001_extensions.sql` à `0010_fonction_recherche_geospatiale.sql`, dans l'ordre : colle son contenu dans une nouvelle requête et clique sur **Run**.
-3. Si `0001_extensions.sql` échoue sur PostGIS (« type geography does not exist » lors de `0004_salons.sql`), active plutôt l'extension via **Database > Extensions** dans le tableau de bord, puis rejoue `0002` à `0010`.
+2. Pour chaque fichier de `0001_extensions.sql` à `0026_revoke_anon_fonctions_neuves.sql`, dans l'ordre : colle son contenu dans une nouvelle requête et clique sur **Run**.
+3. Si `0001_extensions.sql` échoue sur PostGIS (« type geography does not exist » lors de `0004_salons.sql`), active plutôt l'extension via **Database > Extensions** dans le tableau de bord, puis rejoue `0002` à `0026`.
 
 Ce que couvrent ces migrations :
 - `0001`–`0002` : extensions PostgreSQL (PostGIS, pgcrypto, btree_gist) et fonction utilitaire.
 - `0003`–`0008` : les 6 tables (`profiles`, `salons`, `prestations`, `disponibilites`/`blocages`, `reservations`, `avis`), avec index, contraintes et triggers d'intégrité (anti double-booking, anti falsification des réservations/avis après coup).
 - `0009` : policies Row Level Security (qui peut lire/écrire quoi).
 - `0010` : fonction `salons_dans_rayon(lat, lng, rayon_km)` pour la recherche géospatiale.
+- `0011` : modèle de monétisation (commission fixe par RDV + abonnement salon).
+- `0012` : limite du nombre de salons renvoyés par la recherche géospatiale.
+- `0013` : logo + galerie de photos par salon (Supabase Storage).
+- `0014` : expose le logo dans la fonction de recherche géospatiale.
+- `0015` : programme de fidélité client (récompense tous les 20 RDV terminés).
+- `0016` : palier partenaire (commission réduite de moitié dès 40 RDV validés/mois pour un salon).
+- `0017` : infrastructure des notifications push.
+- `0018` : vues publiques en lecture seule consommées par le site vitrine.
+- `0019`–`0026` : durcissement suite à l'audit technique du 2026-07-27 — accès restreint aux fonctions RPC sensibles (volume d'activité d'un salon, recherche géospatiale), policies `disponibilites`/`blocages` restreintes à `authenticated`, nouvelle fonction de recherche par nom sans troncature, transitions de statut de réservation restreintes à la logique métier réelle.
 
 ## Amorçage de la carte (Phase 4)
 
@@ -99,6 +108,16 @@ Ce script écrit dans Supabase en contournant les policies RLS (un salon import�
    (`--ville` et `--rayon` en mètres sont optionnels, valeurs par défaut ci-dessus.)
 
 Le script est idempotent (rejouable sans créer de doublons, grâce à la contrainte unique sur `salons.osm_id`).
+
+## Tests
+
+```
+npm test
+```
+
+Lance la suite Jest (`jest-expo`) :
+- `utils/distance.test.ts`, `services/supabase/creneaux.test.ts` : logique pure, aucun accès réseau.
+- `services/supabase/fidelite-palier.test.ts` : tests d'intégration réels contre le projet Supabase (comptes de test ci-dessous) — couvrent la logique fidélité/palier partenaire qui vit entièrement dans des triggers/fonctions SQL (migrations `0015`/`0016`). Nécessitent `SUPABASE_SERVICE_ROLE_KEY` dans `.env` (voir section import Overpass ci-dessus) ; ils créent puis suppriment leurs propres données de test, sans effet de bord durable sur les comptes `client.test`/`salon.test`.
 
 ## Structure du projet
 

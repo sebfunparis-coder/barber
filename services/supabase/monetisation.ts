@@ -14,6 +14,19 @@ export async function obtenirSeuilPalierPartenaire(): Promise<number> {
 }
 
 /**
+ * Équivalent booléen de `obtenirRdvValidesMoisCourant`, sans exposer le
+ * volume exact : `rdv_valides_mois_courant` est restreinte au propriétaire du
+ * salon depuis la migration 0019 (fuite de données commerciales, voir audit
+ * T02), donc un client qui réserve chez un AUTRE salon que le sien doit
+ * passer par cette version pour calculer sa commission.
+ */
+export async function estPalierAtteint(salonId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('palier_atteint', { p_salon_id: salonId });
+  if (error) throw error;
+  return data ?? false;
+}
+
+/**
  * Commission réellement appliquée à une nouvelle réservation : réduite de
  * moitié dès que le salon a atteint le palier partenaire ce mois-ci (voir
  * migration 0016). Calculée au moment de la réservation puis figée sur la
@@ -21,9 +34,6 @@ export async function obtenirSeuilPalierPartenaire(): Promise<number> {
  * rétroactivement.
  */
 export async function calculerCommission(salonId: string, commissionBase: number): Promise<number> {
-  const [rdvValides, seuil] = await Promise.all([
-    obtenirRdvValidesMoisCourant(salonId),
-    obtenirSeuilPalierPartenaire(),
-  ]);
-  return rdvValides >= seuil ? commissionBase / 2 : commissionBase;
+  const palierAtteint = await estPalierAtteint(salonId);
+  return palierAtteint ? commissionBase / 2 : commissionBase;
 }

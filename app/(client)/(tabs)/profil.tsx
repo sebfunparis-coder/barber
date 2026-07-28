@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
 import { useAuth } from '../../../hooks/useAuth';
@@ -10,6 +10,7 @@ import {
   reclamerRecompense,
 } from '../../../services/supabase/fidelite';
 import type { ProgressionFidelite, RecompenseFidelite } from '../../../types/database.types';
+import { messageErreur } from '../../../utils/erreurs';
 
 const SEUIL_FIDELITE = 20;
 
@@ -21,6 +22,7 @@ export default function Profil() {
   const [recompenses, setRecompenses] = useState<RecompenseFidelite[]>([]);
   const [chargement, setChargement] = useState(true);
   const [reclamationEnCours, setReclamationEnCours] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -33,11 +35,25 @@ export default function Profil() {
     }, [])
   );
 
+  const confirmerReclamation = (id: string) => {
+    Alert.alert(
+      'Marquer cette récompense comme récupérée ?',
+      'À faire uniquement après avoir réellement retiré ton pot de cire en salon — cette action est définitive et ne peut pas être annulée.',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Confirmer', onPress: () => reclamer(id) },
+      ]
+    );
+  };
+
   const reclamer = async (id: string) => {
     setReclamationEnCours(id);
+    setErreur(null);
     try {
       await reclamerRecompense(id);
       setRecompenses((precedent) => precedent.map((r) => (r.id === id ? { ...r, reclamee: true } : r)));
+    } catch (e) {
+      setErreur(messageErreur(e, 'Échec de la réclamation de cette récompense.'));
     } finally {
       setReclamationEnCours(null);
     }
@@ -68,6 +84,7 @@ export default function Profil() {
       </View>
 
       <Text style={styles.titreSection}>Fidélité</Text>
+      {erreur ? <Text style={styles.messageErreur}>{erreur}</Text> : null}
       {chargement ? (
         <ActivityIndicator color={couleurs.or} style={{ marginBottom: espacements.l }} />
       ) : (
@@ -99,7 +116,7 @@ export default function Profil() {
                   ) : (
                     <Pressable
                       style={styles.boutonReclamer}
-                      onPress={() => reclamer(r.id)}
+                      onPress={() => confirmerReclamation(r.id)}
                       disabled={reclamationEnCours === r.id}
                     >
                       {reclamationEnCours === r.id ? (
@@ -182,6 +199,7 @@ const styles = StyleSheet.create({
   },
   remplissageProgression: { height: '100%', backgroundColor: couleurs.or, borderRadius: rayons.pilule },
   texteTotalCoupes: { fontSize: 12, color: couleurs.texteMuteSurEncre, marginTop: espacements.s },
+  messageErreur: { color: '#e28a7d', fontSize: 12.5, textAlign: 'center', marginBottom: espacements.s },
   listeRecompenses: {
     borderRadius: rayons.grand,
     backgroundColor: couleurs.encreDoux,

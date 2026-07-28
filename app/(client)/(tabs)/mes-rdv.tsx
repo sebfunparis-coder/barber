@@ -1,20 +1,34 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Badge } from '../../../components/ui/Badge';
 import { couleurs, espacements, rayons, typographie } from '../../../constants/theme';
 import { useAuth } from '../../../hooks/useAuth';
-import { listerReservationsClient, type ReservationAvecSalon } from '../../../services/supabase/reservations';
+import {
+  listerReservationsClient,
+  mettreAJourStatutReservation,
+  type ReservationAvecSalon,
+} from '../../../services/supabase/reservations';
+import { messageErreur } from '../../../utils/erreurs';
 
 const ONGLETS = [
   { cle: 'avenir', label: 'À venir' },
   { cle: 'passes', label: 'Passés' },
 ] as const;
 
-function CarteRendezVous({ rdv }: { rdv: ReservationAvecSalon }) {
+function CarteRendezVous({
+  rdv,
+  annulationEnCours,
+  onAnnuler,
+}: {
+  rdv: ReservationAvecSalon;
+  annulationEnCours: boolean;
+  onAnnuler: () => void;
+}) {
   const date = new Date(rdv.debut);
   const peutLaisserUnAvis = rdv.statut === 'terminee' && rdv.avis.length === 0;
+  const peutAnnuler = rdv.statut === 'en_attente' || rdv.statut === 'confirmee';
 
   return (
     <View style={styles.carte}>
@@ -44,6 +58,16 @@ function CarteRendezVous({ rdv }: { rdv: ReservationAvecSalon }) {
           <Text style={styles.texteLienAvis}>Laisser un avis →</Text>
         </Pressable>
       ) : null}
+
+      {peutAnnuler ? (
+        <Pressable style={styles.lienAnnuler} onPress={onAnnuler} disabled={annulationEnCours}>
+          {annulationEnCours ? (
+            <ActivityIndicator size="small" color="#e28a7d" />
+          ) : (
+            <Text style={styles.texteLienAnnuler}>Annuler ce rendez-vous</Text>
+          )}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -53,6 +77,8 @@ export default function MesRdv() {
   const [onglet, setOnglet] = useState<(typeof ONGLETS)[number]['cle']>('avenir');
   const [reservations, setReservations] = useState<ReservationAvecSalon[]>([]);
   const [chargement, setChargement] = useState(true);
+  const [annulationEnCoursId, setAnnulationEnCoursId] = useState<string | null>(null);
+  const [erreurAnnulation, setErreurAnnulation] = useState<string | null>(null);
 
   // Rechargé à chaque fois que l'écran reprend le focus (retour du tunnel de
   // réservation ou de l'écran "Laisser un avis"), pas seulement au montage.
@@ -64,6 +90,30 @@ export default function MesRdv() {
         .finally(() => setChargement(false));
     }, [session])
   );
+
+  const confirmerAnnulation = (id: string) => {
+    Alert.alert(
+      'Annuler ce rendez-vous ?',
+      'Cette action est définitive. Le salon sera prévenu de l\'annulation.',
+      [
+        { text: 'Non', style: 'cancel' },
+        { text: 'Oui, annuler', style: 'destructive', onPress: () => annuler(id) },
+      ]
+    );
+  };
+
+  const annuler = async (id: string) => {
+    setAnnulationEnCoursId(id);
+    setErreurAnnulation(null);
+    try {
+      await mettreAJourStatutReservation(id, 'annulee');
+      setReservations((precedent) => precedent.map((r) => (r.id === id ? { ...r, statut: 'annulee' } : r)));
+    } catch (e) {
+      setErreurAnnulation(messageErreur(e, "Échec de l'annulation. Réessaie plus tard."));
+    } finally {
+      setAnnulationEnCoursId(null);
+    }
+  };
 
   const maintenant = Date.now();
   // Un statut définitif (terminee/annulee/refusee) classe toujours en
@@ -93,6 +143,8 @@ export default function MesRdv() {
         </View>
       </View>
 
+      {erreurAnnulation ? <Text style={styles.erreurAnnulation}>{erreurAnnulation}</Text> : null}
+
       {chargement ? (
         <ActivityIndicator color={couleurs.or} style={{ marginTop: espacements.l }} />
       ) : (
@@ -100,7 +152,14 @@ export default function MesRdv() {
           {liste.length === 0 ? (
             <Text style={styles.vide}>Aucun rendez-vous {onglet === 'avenir' ? 'à venir' : 'passé'}.</Text>
           ) : (
-            liste.map((rdv) => <CarteRendezVous key={rdv.id} rdv={rdv} />)
+            liste.map((rdv) => (
+              <CarteRendezVous
+                key={rdv.id}
+                rdv={rdv}
+                annulationEnCours={annulationEnCoursId === rdv.id}
+                onAnnuler={() => confirmerAnnulation(rdv.id)}
+              />
+            ))
           )}
         </ScrollView>
       )}
@@ -138,5 +197,14 @@ const styles = StyleSheet.create({
   date: { fontSize: 12.5, color: couleurs.texteMuteSurEncre, marginTop: 6 },
   lienAvis: { marginTop: espacements.s },
   texteLienAvis: { fontSize: 13, color: couleurs.or, fontWeight: '700' },
+  lienAnnuler: { marginTop: espacements.s },
+  texteLienAnnuler: { fontSize: 13, color: '#e28a7d', fontWeight: '700' },
+  erreurAnnulation: {
+    fontSize: 13,
+    color: '#e28a7d',
+    textAlign: 'center',
+    paddingHorizontal: espacements.l,
+    marginBottom: espacements.s,
+  },
   vide: { color: couleurs.texteMuteSurEncre, textAlign: 'center', marginTop: espacements.xl },
 });

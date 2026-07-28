@@ -5,10 +5,9 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, Vi
 import { SalonCard } from '../../../components/salon/SalonCard';
 import { couleurs, espacements, rayons, typographie } from '../../../constants/theme';
 import { useLocation } from '../../../hooks/useLocation';
-import { rechercherSalonsProches } from '../../../services/supabase/salons';
+import { RAYON_KM } from '../../../hooks/useSalonsProches';
+import { rechercherSalonsParNom, rechercherSalonsProches } from '../../../services/supabase/salons';
 import type { SalonProche } from '../../../types/database.types';
-
-const RAYON_KM = 5;
 
 const FILTRES = [
   { cle: 'tous', label: 'Tous' },
@@ -26,6 +25,8 @@ export default function Recherche() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
   const [recherche, setRecherche] = useState('');
+  const [resultatsRecherche, setResultatsRecherche] = useState<SalonProche[] | null>(null);
+  const [rechercheEnCours, setRechercheEnCours] = useState(false);
   const [filtre, setFiltre] = useState<(typeof FILTRES)[number]['cle']>('tous');
   const [tri, setTri] = useState<(typeof TRIS)[number]['cle']>('distance');
 
@@ -37,12 +38,32 @@ export default function Recherche() {
       .finally(() => setChargement(false));
   }, [chargementPosition, latitude, longitude]);
 
+  // Un salon existant mais situé au-delà des plus proches (zone dense) ne
+  // remonterait jamais si on filtrait seulement `salons` par nom (voir audit
+  // T11) : dès qu'il y a un texte de recherche, on interroge une fonction
+  // dédiée sans troncature, plutôt que de filtrer la liste déjà tronquée.
+  useEffect(() => {
+    if (chargementPosition) return;
+    const texte = recherche.trim();
+    if (!texte) {
+      setResultatsRecherche(null);
+      return;
+    }
+
+    setRechercheEnCours(true);
+    const identifiant = setTimeout(() => {
+      rechercherSalonsParNom(latitude, longitude, texte, RAYON_KM)
+        .then(setResultatsRecherche)
+        .catch((e) => setErreur(e.message))
+        .finally(() => setRechercheEnCours(false));
+    }, 300);
+
+    return () => clearTimeout(identifiant);
+  }, [chargementPosition, latitude, longitude, recherche]);
+
   const resultats = useMemo(() => {
-    const filtres = salons.filter((salon) => {
-      const correspondTexte = salon.nom.toLowerCase().includes(recherche.trim().toLowerCase());
-      const correspondFiltre = filtre === 'tous' || salon.statut === 'reservable';
-      return correspondTexte && correspondFiltre;
-    });
+    const base = resultatsRecherche ?? salons;
+    const filtres = base.filter((salon) => filtre === 'tous' || salon.statut === 'reservable');
 
     return [...filtres].sort((a, b) => {
       if (tri === 'note') {
@@ -50,7 +71,7 @@ export default function Recherche() {
       }
       return a.distance_km - b.distance_km;
     });
-  }, [salons, recherche, filtre, tri]);
+  }, [salons, resultatsRecherche, filtre, tri]);
 
   return (
     <View style={styles.page}>
@@ -88,7 +109,7 @@ export default function Recherche() {
         </View>
       </View>
 
-      {chargement || chargementPosition ? (
+      {chargement || chargementPosition || rechercheEnCours ? (
         <ActivityIndicator color={couleurs.or} style={{ marginTop: espacements.l }} />
       ) : erreur ? (
         <Text style={styles.vide}>Impossible de charger les salons : {erreur}</Text>

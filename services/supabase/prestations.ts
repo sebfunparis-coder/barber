@@ -12,6 +12,19 @@ export async function listerPrestationsDuSalon(salonId: string): Promise<Prestat
   return data ?? [];
 }
 
+// Vue gérant : contrairement à `listerPrestationsDuSalon` (utilisée aussi côté
+// client), inclut les prestations désactivées pour permettre leur réactivation
+// depuis l'écran de gestion.
+export async function listerPrestationsDuSalonPourGerant(salonId: string): Promise<Prestation[]> {
+  const { data, error } = await supabase
+    .from('prestations')
+    .select('*')
+    .eq('salon_id', salonId)
+    .order('prix', { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function ajouterPrestation(
   salonId: string,
   champs: Pick<Prestation, 'nom' | 'duree_minutes' | 'prix'>
@@ -40,4 +53,10 @@ export async function modifierPrestation(
 export async function supprimerPrestation(id: string): Promise<void> {
   const { error } = await supabase.from('prestations').update({ actif: false }).eq('id', id);
   if (error) throw error;
+}
+
+export async function reactiverPrestation(id: string): Promise<Prestation> {
+  const { data, error } = await supabase.from('prestations').update({ actif: true }).eq('id', id).select().single();
+  if (error) throw error;
+  return data;
 }

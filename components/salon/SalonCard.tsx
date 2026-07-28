@@ -1,7 +1,8 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { couleurs, espacements, rayons, typographie } from '../../constants/theme';
+import { couleurs, espacements, rayons } from '../../constants/theme';
 import type { StatutSalon } from '../../types/database.types';
+import { photoPlaceholder } from '../../utils/photoPlaceholder';
 import { BadgeStatutSalon } from '../ui/Badge';
 
 // Forme minimale nécessaire à l'affichage — satisfaite aussi bien par les
@@ -23,19 +24,13 @@ type Props = {
 };
 
 export function SalonCard({ salon, onPress }: Props) {
-  const initiale = salon.nom.charAt(0).toUpperCase();
-
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [styles.carte, pressed && styles.cartePressee]}
     >
       <View style={styles.vignette}>
-        {salon.logoUrl ? (
-          <Image source={{ uri: salon.logoUrl }} style={styles.imageLogo} />
-        ) : (
-          <Text style={styles.initiale}>{initiale}</Text>
-        )}
+        <Image source={salon.logoUrl ? { uri: salon.logoUrl } : photoPlaceholder(salon.id)} style={styles.imageLogo} />
       </View>
 
       <View style={styles.infos}>
@@ -75,12 +70,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   imageLogo: { width: '100%', height: '100%' },
-  initiale: {
-    fontFamily: typographie.serif,
-    fontSize: 22,
-    color: couleurs.or,
-    fontWeight: '700',
-  },
   infos: { flex: 1, gap: 3 },
   ligneHaut: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: espacements.s },
   nom: { flex: 1, fontSize: 15.5, fontWeight: '700', color: couleurs.texteSurEncre },

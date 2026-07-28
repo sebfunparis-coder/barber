@@ -24,9 +24,23 @@ async function uploaderFichier(chemin: string, uriLocal: string): Promise<string
   return data.publicUrl;
 }
 
-/** Remplace le logo du salon (même chemin à chaque fois : upsert écrase l'ancien fichier). */
+/**
+ * Remplace le logo du salon. Le chemin inclut l'extension du fichier envoyé :
+ * si un salon change de format (ex. .png puis .jpg), on supprime d'abord tout
+ * logo existant sous une autre extension pour ne pas laisser de fichier
+ * orphelin dans le bucket (l'upsert n'écrase que le fichier de même nom).
+ */
 export async function mettreAJourLogoSalon(salonId: string, uriLocal: string): Promise<string> {
   const extension = uriLocal.split('.').pop()?.toLowerCase() ?? 'jpg';
+
+  const { data: fichiersExistants } = await supabase.storage.from(BUCKET).list(salonId);
+  const ancienLogos = (fichiersExistants ?? [])
+    .filter((f) => f.name.startsWith('logo.') && f.name !== `logo.${extension}`)
+    .map((f) => `${salonId}/${f.name}`);
+  if (ancienLogos.length > 0) {
+    await supabase.storage.from(BUCKET).remove(ancienLogos);
+  }
+
   const url = await uploaderFichier(`${salonId}/logo.${extension}`, uriLocal);
 
   const { error } = await supabase.from('salons').update({ logo_url: url }).eq('id', salonId);
@@ -60,15 +74,22 @@ export async function listerPhotosSalon(salonId: string): Promise<PhotoSalon[]> 
   return data ?? [];
 }
 
-/** Supprime une photo de la galerie, à la fois en base et dans le Storage. */
+/**
+ * Supprime une photo de la galerie, à la fois dans le Storage et en base.
+ * Le fichier physique est retiré en premier : si cette étape échoue, la ligne
+ * `photos_salon` reste intacte et l'appelant peut annuler sa suppression
+ * optimiste sans incohérence (plutôt que d'avoir un fichier orphelin dans le
+ * bucket avec une ligne déjà supprimée en base).
+ */
 export async function supprimerPhotoSalon(photo: PhotoSalon): Promise<void> {
-  const { error: erreurTable } = await supabase.from('photos_salon').delete().eq('id', photo.id);
-  if (erreurTable) throw erreurTable;
-
-  // Le chemin dans le bucket est tout ce qui suit `/salons/` dans l'URL publique.
   const marqueur = `/${BUCKET}/`;
   const index = photo.url.indexOf(marqueur);
-  if (index === -1) return;
-  const chemin = photo.url.slice(index + marqueur.length);
-  await supabase.storage.from(BUCKET).remove([chemin]);
+  if (index !== -1) {
+    const chemin = photo.url.slice(index + marqueur.length);
+    const { error: erreurStorage } = await supabase.storage.from(BUCKET).remove([chemin]);
+    if (erreurStorage) throw erreurStorage;
+  }
+
+  const { error } = await supabase.from('photos_salon').delete().eq('id', photo.id);
+  if (error) throw error;
 }

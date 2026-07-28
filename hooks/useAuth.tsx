@@ -4,12 +4,17 @@ import type { Session } from '@supabase/supabase-js';
 import { obtenirTokenPush } from '../services/notifications';
 import { supabase } from '../services/supabase/client';
 import type { Profile } from '../types/database.types';
+import { messageErreur } from '../utils/erreurs';
 
 type AuthContextValue = {
   session: Session | null;
   profile: Profile | null;
   /** true tant que la session initiale et le profil n'ont pas fini de charger. */
   isLoading: boolean;
+  /** Non nul si le chargement du profil a échoué (ex. coupure réseau au login). */
+  erreurProfil: string | null;
+  /** Relance le chargement du profil pour la session actuelle, après une erreur. */
+  rechargerProfil: () => void;
   signOut: () => Promise<void>;
 };
 
@@ -19,15 +24,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [erreurProfil, setErreurProfil] = useState<string | null>(null);
 
   useEffect(() => {
     let estMonte = true;
 
     async function chargerProfil(userId: string) {
-      const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
-      if (estMonte) {
-        setProfile(data);
+      const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single();
+      if (!estMonte) return;
+
+      if (error) {
+        // Une coupure réseau ponctuelle ne doit pas laisser l'utilisateur
+        // bloqué indéfiniment sans profil ni explication (voir rechargerProfil).
+        setErreurProfil(messageErreur(error, 'Impossible de charger ton profil. Vérifie ta connexion.'));
+        return;
       }
+      setErreurProfil(null);
+      setProfile(data);
 
       // Enregistrement du jeton de push, best-effort et en arrière-plan : ne
       // doit jamais retarder l'affichage du profil. Un jeton identique n'est
@@ -55,6 +68,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         chargerProfil(nouvelleSession.user.id);
       } else {
         setProfile(null);
+        setErreurProfil(null);
       }
     });
 
@@ -64,12 +78,29 @@ export function AuthProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
+  const rechargerProfil = () => {
+    if (!session) return;
+    setErreurProfil(null);
+    supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', session.user.id)
+      .single()
+      .then(({ data, error }) => {
+        if (error) {
+          setErreurProfil(messageErreur(error, 'Impossible de charger ton profil. Vérifie ta connexion.'));
+          return;
+        }
+        setProfile(data);
+      });
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
   };
 
   return (
-    <AuthContext.Provider value={{ session, profile, isLoading, signOut }}>
+    <AuthContext.Provider value={{ session, profile, isLoading, erreurProfil, rechargerProfil, signOut }}>
       {children}
     </AuthContext.Provider>
   );

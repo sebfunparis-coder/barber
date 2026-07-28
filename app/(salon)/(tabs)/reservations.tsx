@@ -10,6 +10,7 @@ import {
   type ReservationAvecClient,
 } from '../../../services/supabase/reservations';
 import { obtenirSalonDuProprietaire } from '../../../services/supabase/salons';
+import { messageErreur } from '../../../utils/erreurs';
 
 function formaterDate(iso: string): string {
   const date = new Date(iso);
@@ -30,6 +31,7 @@ export default function Reservations() {
   const [reservations, setReservations] = useState<ReservationAvecClient[]>([]);
   const [chargement, setChargement] = useState(true);
   const [enCours, setEnCours] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   const recharger = (salonId: string) => listerReservationsDuSalon(salonId).then(setReservations);
 
@@ -43,9 +45,12 @@ export default function Reservations() {
 
   const changerStatut = async (id: string, statut: 'confirmee' | 'refusee' | 'terminee') => {
     setEnCours(id);
+    setErreur(null);
     try {
       await mettreAJourStatutReservation(id, statut);
       setReservations((precedent) => precedent.map((r) => (r.id === id ? { ...r, statut } : r)));
+    } catch (e) {
+      setErreur(messageErreur(e, 'Échec de la mise à jour de cette réservation.'));
     } finally {
       setEnCours(null);
     }
@@ -65,6 +70,8 @@ export default function Reservations() {
       <Text style={styles.rappelPriorite}>
         Ces clients ont réservé via l'app : merci de les prioriser sur les clients sans rendez-vous.
       </Text>
+
+      {erreur ? <Text style={styles.messageErreur}>{erreur}</Text> : null}
 
       <ScrollView contentContainerStyle={styles.liste}>
         {reservations.length === 0 ? (
@@ -154,6 +161,7 @@ const styles = StyleSheet.create({
   },
   liste: { padding: espacements.l, paddingTop: espacements.s, gap: espacements.s },
   vide: { color: couleurs.texteMuteSurEncre, textAlign: 'center', marginTop: espacements.xl },
+  messageErreur: { color: '#e28a7d', fontSize: 12.5, textAlign: 'center', paddingHorizontal: espacements.l, paddingBottom: espacements.s },
   carte: {
     padding: espacements.m,
     borderRadius: rayons.moyen,
