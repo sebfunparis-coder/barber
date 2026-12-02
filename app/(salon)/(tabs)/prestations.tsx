@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { EtatVide } from '../../../components/ui/EtatVide';
 import { couleurs, espacements, rayons, typographie } from '../../../constants/theme';
 import { useAuth } from '../../../hooks/useAuth';
 import {
@@ -138,7 +139,7 @@ export default function Prestations() {
   if (!salonId) {
     return (
       <View style={[styles.page, styles.pageCentree, { padding: espacements.l }]}>
-        <Text style={styles.texteVide}>Crée d'abord ta fiche salon avant d'ajouter des prestations.</Text>
+        <EtatVide texte="Crée d'abord ta fiche salon avant d'ajouter des prestations." />
         <Pressable style={styles.boutonAjouter} onPress={() => router.push('/(salon)/fiche-salon')}>
           <Text style={styles.texteBoutonAjouter}>Créer ma fiche salon</Text>
         </Pressable>
@@ -192,7 +193,7 @@ export default function Prestations() {
         ) : null}
 
         {prestations.length === 0 && !formulaireOuvert ? (
-          <Text style={styles.texteVide}>Aucune prestation pour l'instant.</Text>
+          <EtatVide texte="Aucune prestation pour l'instant." />
         ) : (
           prestations.map((prestation) =>
             editionId === prestation.id ? (
@@ -341,6 +342,5 @@ const styles = StyleSheet.create({
   prix: { fontSize: 15, fontWeight: '700', color: couleurs.or },
   lienModifier: { fontSize: 12.5, color: couleurs.or, fontWeight: '600' },
   lienSupprimer: { fontSize: 12.5, color: '#e28a7d', fontWeight: '600' },
-  texteVide: { color: couleurs.texteMuteSurEncre, textAlign: 'center' },
   messageErreur: { color: '#e28a7d', fontSize: 12.5, textAlign: 'center', paddingHorizontal: espacements.l, marginBottom: espacements.s },
 });

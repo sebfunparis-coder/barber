@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SalonCard } from '../../../components/salon/SalonCard';
+import { EtatVide } from '../../../components/ui/EtatVide';
 import { couleurs, espacements, rayons, typographie } from '../../../constants/theme';
 import { useLocation } from '../../../hooks/useLocation';
 import { RAYON_KM } from '../../../hooks/useSalonsProches';
@@ -133,7 +134,7 @@ export default function Recherche() {
               onPress={() => router.push(`/(client)/salon/${item.id}`)}
             />
           )}
-          ListEmptyComponent={<Text style={styles.vide}>Aucun salon ne correspond à ta recherche.</Text>}
+          ListEmptyComponent={<EtatVide texte="Aucun salon ne correspond à ta recherche." />}
         />
       )}
     </View>

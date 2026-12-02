@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 
 import { SalonCard } from '../../../components/salon/SalonCard';
 import { couleurs, espacements, rayons, typographie } from '../../../constants/theme';
@@ -50,6 +50,11 @@ export default function Carte() {
           <Text style={styles.sousTitre}>Rayon de {rayonKm} km</Text>
 
           <View style={styles.apercuCarte}>
+            <Image
+              source={require('../../../assets/photos/barbershop-1.jpg')}
+              style={styles.photoApercu}
+              resizeMode="cover"
+            />
             <View style={styles.grille} />
             {salons.slice(0, 4).map((salon: SalonProche, i) => (
               <View
@@ -95,6 +100,7 @@ const styles = StyleSheet.create({
     marginBottom: espacements.l,
     justifyContent: 'flex-end',
   },
+  photoApercu: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0.3 },
   grille: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderColor: couleurs.ligneEncre },
   pin: {
     position: 'absolute',

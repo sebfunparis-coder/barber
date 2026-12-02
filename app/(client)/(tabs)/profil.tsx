@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
 import { useAuth } from '../../../hooks/useAuth';
@@ -83,7 +83,10 @@ export default function Profil() {
         </View>
       </View>
 
-      <Text style={styles.titreSection}>Fidélité</Text>
+      <View style={styles.enteteFidelite}>
+        <Image source={require('../../../assets/icones/barber-pole.png')} style={styles.iconeFidelite} resizeMode="contain" />
+        <Text style={styles.titreSection}>Fidélité</Text>
+      </View>
       {erreur ? <Text style={styles.messageErreur}>{erreur}</Text> : null}
       {chargement ? (
         <ActivityIndicator color={couleurs.or} style={{ marginBottom: espacements.l }} />
@@ -175,12 +178,13 @@ const styles = StyleSheet.create({
   texteMenu: { fontSize: 14.5, color: couleurs.texteSurEncre },
   valeurMenu: { fontSize: 14.5, color: couleurs.texteMuteSurEncre },
   ligneMenuDerniere: { borderBottomWidth: 0 },
+  enteteFidelite: { flexDirection: 'row', alignItems: 'center', gap: espacements.s, marginBottom: espacements.s },
+  iconeFidelite: { width: 12, height: 22 },
   titreSection: {
     fontFamily: typographie.serif,
     fontSize: 17,
     fontWeight: '700',
     color: couleurs.texteSurEncre,
-    marginBottom: espacements.s,
   },
   carteFidelite: {
     borderRadius: rayons.grand,

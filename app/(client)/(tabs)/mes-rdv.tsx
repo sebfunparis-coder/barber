@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Badge } from '../../../components/ui/Badge';
+import { EtatVide } from '../../../components/ui/EtatVide';
 import { couleurs, espacements, rayons, typographie } from '../../../constants/theme';
 import { useAuth } from '../../../hooks/useAuth';
 import {
@@ -150,7 +151,7 @@ export default function MesRdv() {
       ) : (
         <ScrollView contentContainerStyle={styles.liste}>
           {liste.length === 0 ? (
-            <Text style={styles.vide}>Aucun rendez-vous {onglet === 'avenir' ? 'à venir' : 'passé'}.</Text>
+            <EtatVide texte={`Aucun rendez-vous ${onglet === 'avenir' ? 'à venir' : 'passé'}.`} />
           ) : (
             liste.map((rdv) => (
               <CarteRendezVous
@@ -206,5 +207,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: espacements.l,
     marginBottom: espacements.s,
   },
-  vide: { color: couleurs.texteMuteSurEncre, textAlign: 'center', marginTop: espacements.xl },
 });

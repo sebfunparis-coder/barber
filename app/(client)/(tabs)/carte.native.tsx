@@ -142,6 +142,7 @@ export default function CarteNative() {
           <Images
             images={{
               'pin-salon': require('../../../assets/carte/pin-salon.png'),
+              'pin-salon-partenaire': require('../../../assets/carte/pin-salon-partenaire.png'),
               'pin-cluster': require('../../../assets/carte/pin-cluster.png'),
             }}
           />
@@ -187,7 +188,10 @@ export default function CarteNative() {
               type="symbol"
               filter={['!', ['has', 'point_count']]}
               layout={{
-                'icon-image': 'pin-salon',
+                // Pin doré dédié pour les salons réservables (partenaires) :
+                // même distinction visuelle que le badge "Réservable" utilisé
+                // partout ailleurs dans l'app (voir components/ui/Badge.tsx).
+                'icon-image': ['case', ['==', ['get', 'statut'], 'reservable'], 'pin-salon-partenaire', 'pin-salon'],
                 'icon-size': 0.13,
                 'icon-anchor': 'bottom',
                 'icon-allow-overlap': true,
